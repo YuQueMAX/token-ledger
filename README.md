@@ -2,6 +2,8 @@
 
 A local, offline-friendly **AI usage dashboard** that aggregates token consumption and cost across multiple AI coding assistants on your own machine.
 
+[![License: MIT-NC](https://img.shields.io/badge/License-MIT--NC-orange.svg)](LICENSE)
+
 It reads local logs (no network, no telemetry, nothing uploaded), deduplicates repeated records, and renders an animated web UI with per-day / per-model / per-project breakdowns and a click-to-inspect detail drawer.
 
 > Inspired by [ccusage](https://github.com/ccusage/ccusage) and [Claude Code Usage Monitor](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor), but with a browser UI and multi-tool support.
@@ -89,6 +91,35 @@ python serve.py --open       # open the browser automatically
 | `GET /data/token-data.json` | Aggregated data |
 | `GET /api/status` | `{ok, generatedAt, total, rows}` |
 | `GET /api/refresh` | Re-run the collector and return the new total |
+| `POST /api/import` | Import a CSV/JSON export from another machine (multipart `file`, optional `source`) |
+| `POST /api/imports` | `{action:"list"}` or `{action:"delete", source}` |
+
+---
+
+## Importing data from another machine (merge / dedup)
+
+You can export a CSV/JSON from one machine and import it into another:
+
+```bash
+python collect.py --import other-machine.csv --source "work-pc"
+python collect.py --list-imports
+```
+
+or use the **导入** button in the toolbar (multipart upload, `source` defaults to the file name).
+
+**How duplicates are avoided**
+
+Every row is keyed by `(source, date, tool, workspace, model, provider)`.
+The importer keeps the **maximum** value of each numeric field per key:
+
+- Importing the same file twice does **not** double-count.
+- A newer export with larger cumulative numbers simply updates the old row.
+- An incremental export (only newer days) adds the new days without touching
+  the ones already present.
+- Local scans are stored as source `local`; imported files live in
+  `data/imports/<source>.csv` (or `.json`) and are re-merged on every rebuild.
+
+The dashboard shows a **来源** column and source filter chips when imports exist.
 
 ---
 
@@ -156,4 +187,4 @@ To add a new source, implement a `collect_<name>(log)` function in `collect.py` 
 
 ## License
 
-[MIT Non-Commercial](LICENSE) — free to use, modify and share; **not for commercial use** without permission.
+[**MIT-NC** (MIT License with Non-Commercial Restriction)](LICENSE) — free to use, modify and share; **not for commercial use** without permission from the copyright holder.

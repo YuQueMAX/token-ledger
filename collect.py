@@ -546,6 +546,113 @@ def collect_wallet(log=print):
 
 
 # --------------------------------------------------------------------------- #
+# imported sources (CSV/JSON from other machines) + merge
+# --------------------------------------------------------------------------- #
+IMPORT_DIR = os.path.join(DATA_DIR, "imports")
+ROW_KEYS = ("date", "tool", "workspace", "model", "provider")
+ROW_NUM = ("calls", "total", "input", "output", "cache", "costCNY", "costUSD")
+
+
+def _row_key(r):
+    return tuple(str(r.get(k, "")) for k in ROW_KEYS)
+
+
+def _norm_row(r, source):
+    out = {k: r.get(k, "") for k in ROW_KEYS}
+    for k in ROW_NUM:
+        try:
+            out[k] = float(r.get(k) or 0)
+        except Exception:
+            out[k] = 0.0
+    out["source"] = source
+    return out
+
+
+def _merge_rows(target, incoming, source):
+    """Merge rows into target keyed by ROW_KEYS, taking the MAX value per key.
+
+    This makes imports idempotent: importing the same CSV twice does not
+    double-count, and a newer export that contains larger cumulative numbers
+    simply replaces the older ones for the same (date, tool, workspace, model,
+    provider).  Incremental exports (newer days only) are added without
+    overlapping the days already present.
+    """
+    index = {}
+    for r in target:
+        index[(r.get("source"), _row_key(r))] = r
+    added = updated = 0
+    for raw in incoming:
+        r = _norm_row(raw, source)
+        k = (source, _row_key(r))
+        cur = index.get(k)
+        if cur is None:
+            target.append(r)
+            index[k] = r
+            added += 1
+        else:
+            changed = False
+            for f in ROW_NUM:
+                if r[f] > (cur.get(f) or 0):
+                    cur[f] = r[f]
+                    changed = True
+            if changed:
+                updated += 1
+    return added, updated
+
+
+def _read_import_file(path):
+    """Read a CSV or JSON export; return a list of row dicts."""
+    ext = os.path.splitext(path)[1].lower()
+    with open(path, "r", encoding="utf-8-sig", newline="") as fh:
+        if ext == ".json":
+            d = json.load(fh)
+            if isinstance(d, dict):
+                d = d.get("rows") or []
+            return d if isinstance(d, list) else []
+        import csv
+
+        return list(csv.DictReader(fh))
+
+
+def load_imports(log=print):
+    """Load all previously imported CSV/JSON sources from data/imports/."""
+    rows = []
+    if not os.path.isdir(IMPORT_DIR):
+        return rows
+    for name in sorted(os.listdir(IMPORT_DIR)):
+        p = os.path.join(IMPORT_DIR, name)
+        if not os.path.isfile(p) or not name.lower().endswith((".csv", ".json")):
+            continue
+        source = os.path.splitext(name)[0]
+        try:
+            data = _read_import_file(p)
+            added, updated = _merge_rows(rows, data, source)
+            log(f"Import {name}: +{added} new, ~{updated} updated")
+        except Exception as e:  # noqa: BLE001
+            log(f"Import {name}: failed ({e})")
+    return rows
+
+
+def add_import(src_path, source=None, log=print):
+    """Copy an external CSV/JSON into data/imports/ and merge it."""
+    os.makedirs(IMPORT_DIR, exist_ok=True)
+    src_path = os.path.abspath(src_path)
+    base = os.path.basename(src_path)
+    if not source:
+        source = os.path.splitext(base)[0]
+    source = re.sub(r"[^\w\u4e00-\u9fff.-]+", "_", source).strip("_") or "imported"
+    dst = os.path.join(IMPORT_DIR, source + os.path.splitext(base)[1].lower())
+    data = _read_import_file(src_path)
+    if not data:
+        raise ValueError("file has no rows")
+    import shutil
+
+    shutil.copyfile(src_path, dst)
+    log(f"Import saved: {dst}  ({len(data)} rows, source={source})")
+    return dst, source, len(data)
+
+
+# --------------------------------------------------------------------------- #
 # assemble
 # --------------------------------------------------------------------------- #
 def build(verbose=True):
@@ -633,6 +740,12 @@ def build(verbose=True):
 
     rows.sort(key=lambda r: (r["date"], r["tool"], r["workspace"], -r["total"]))
 
+    # tag local rows and merge imported sources (other machines)
+    for r in rows:
+        r["source"] = "local"
+    imported = load_imports(log)
+    rows.extend(imported)
+
     # Aggregated summaries for the UI (kept in the JSON so the page opens instantly)
     def agg(keyfn):
         out = defaultdict(lambda: [0, 0, 0, 0, 0, 0.0, 0.0])
@@ -667,6 +780,7 @@ def build(verbose=True):
             "byModel": agg(lambda r: [r["tool"], r["model"]]),
             "byToolWorkspace": agg(lambda r: [r["tool"], r["workspace"]]),
             "byProvider": agg(lambda r: r["provider"]),
+            "bySource": agg(lambda r: r.get("source", "local")),
         },
         "wallet": (
             {
@@ -709,5 +823,24 @@ def build(verbose=True):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Collect local AI token usage into data/token-data.json")
     ap.add_argument("-q", "--quiet", action="store_true")
+    ap.add_argument("--import", dest="import_file", metavar="FILE",
+                    help="import a CSV/JSON export from another machine, then rebuild")
+    ap.add_argument("--source", metavar="NAME",
+                    help="source name for --import (default: file name)")
+    ap.add_argument("--list-imports", action="store_true", help="list imported sources")
     args = ap.parse_args()
+
+    if args.list_imports:
+        if os.path.isdir(IMPORT_DIR):
+            for name in sorted(os.listdir(IMPORT_DIR)):
+                p = os.path.join(IMPORT_DIR, name)
+                if os.path.isfile(p):
+                    print(f"{os.path.splitext(name)[0]:<30} {os.path.getsize(p):>10,} bytes")
+        else:
+            print("no imports")
+        sys.exit(0)
+
+    if args.import_file:
+        add_import(args.import_file, source=args.source)
+
     build(verbose=not args.quiet)

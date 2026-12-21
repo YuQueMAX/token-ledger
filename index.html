@@ -23,6 +23,7 @@
     --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
     --r: 18px;
     --input-bg: rgba(255,255,255,.05);
+    --panel-solid: #141a26;
   }
   body.light {
     --bg: #f3f5fa;
@@ -34,6 +35,7 @@
     --dim2: #8891a4;
     --shadow: 0 18px 50px rgba(30, 50, 90, 0.14);
     --input-bg: rgba(10, 20, 40, 0.05);
+    --panel-solid: #ffffff;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -147,7 +149,7 @@
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     padding: 10px 12px; margin-bottom: 16px;
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px); position: relative; z-index: 30;
   }
   .toolbar .field { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
   .toolbar input[type="text"], .toolbar input[type="date"], .toolbar select {
@@ -167,8 +169,50 @@
   .chip:hover { color: var(--txt); border-color: var(--line-strong); }
   .chip.on { background: rgba(110,231,255,.15); color: var(--c1); border-color: rgba(110,231,255,.4); }
   .chip:active { transform: scale(.95); }
-  .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--line); }
-  .seg button {
+  /* ---------- model picker ---------- */
+  .model-picker { position: relative; }
+  .model-picker .cnt { font-size: 10.5px; background: rgba(110,231,255,.18); color: var(--c1); padding: 1px 6px; border-radius: 999px; }
+  .model-picker .cnt:empty { display: none; }
+  .mp-panel {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 70;
+    width: 320px; max-height: 420px; display: none; flex-direction: column;
+    background: var(--panel-solid, #141a26); border: 1px solid var(--line-strong);
+    border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    overflow: hidden;
+  }
+  body.light .mp-panel { background: #fff; box-shadow: 0 18px 50px rgba(30,50,90,.18); }
+  .mp-panel.show { display: flex; animation: mpIn .16s ease; }
+  @keyframes mpIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .mp-head { display: flex; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line); align-items: center; }
+  .mp-head input { flex: 1; min-width: 0; background: var(--input-bg); color: var(--txt); border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 9px; font-size: 12px; font-family: inherit; outline: none; }
+  .mp-head input:focus { border-color: var(--c1); }
+  .btn.sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+  .mp-list { overflow-y: auto; padding: 6px; flex: 1; }
+  .mp-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 9px; cursor: pointer; font-size: 12.5px; transition: background .15s; }
+  .mp-item:hover { background: var(--input-bg); }
+  .mp-item input[type="checkbox"] { accent-color: #6ee7ff; width: 14px; height: 14px; cursor: pointer; flex: 0 0 auto; }
+  .mp-item .mnm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-item .mtok { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .mp-foot { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--dim); }
+  .active-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: -6px 0 12px; }
+  .active-filters .af { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: rgba(110,231,255,.13); color: var(--c1); }
+  .active-filters .af button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; }
+  /* ---------- heatmap ---------- */
+  .heatmap { display: flex; gap: 8px; padding: 4px 0 6px; }
+  .hm-days { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; font-size: 11px; color: var(--dim2); flex: 0 0 auto; padding-top: 18px; }
+  .hm-days span { height: 13px; line-height: 13px; }
+  .hm-grid-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .hm-months-row { display: flex; gap: 3px; height: 14px; font-size: 11px; color: var(--dim2); }
+  .hm-months-row span { flex: 1 1 0; min-width: 0; overflow: visible; white-space: nowrap; }
+  .hm-grid { display: flex; gap: 3px; }
+  .hm-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .hm-cell { width: 100%; aspect-ratio: 1 / 1; border-radius: 3px; background: var(--input-bg); transition: transform .15s, outline .15s; }
+  .hm-cell:hover { transform: scale(1.3); outline: 1px solid var(--c1); z-index: 2; position: relative; }
+  .hm-cell.l1 { background: #0e4429; } .hm-cell.l2 { background: #006d32; } .hm-cell.l3 { background: #26a641; } .hm-cell.l4 { background: #39d353; } .hm-cell.l5 { background: #69f0ae; }
+  body.light .hm-cell.l1 { background: #c6f6d5; } body.light .hm-cell.l2 { background: #9be9a8; } body.light .hm-cell.l3 { background: #40c463; } body.light .hm-cell.l4 { background: #30a14e; } body.light .hm-cell.l5 { background: #216e39; }
+  .hm-legend { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim2); margin-top: 10px; justify-content: flex-end; }
+  .hm-legend .hm-cell { width: 13px; height: 13px; aspect-ratio: auto; flex: 0 0 auto; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--line); }  .seg button {
     border: 0; background: transparent; color: var(--dim); padding: 5px 12px; border-radius: 7px;
     font-size: 12px; cursor: pointer; font-family: inherit; transition: all .18s;
   }
@@ -233,9 +277,9 @@
   .donut { width: 168px; height: 168px; flex: 0 0 auto; position: relative; }
   .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .donut circle { fill: none; stroke-width: 17; stroke-linecap: round; transition: stroke-dasharray 1.1s cubic-bezier(.22,1,.36,1), opacity .2s; }
-  .donut .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
-  .donut .center b { font-size: 21px; display: block; }
-  .donut .center span { font-size: 10.5px; color: var(--dim); }
+  .donut .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
+  .donut .center b { font-size: 19px; display: block; line-height: 1.1; }
+  .donut .center span { font-size: 10.5px; color: var(--dim); line-height: 1.1; }
   .legend { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 9px; }
   .legend .row { display: flex; align-items: center; gap: 9px; font-size: 12.5px; padding: 4px 6px; border-radius: 8px; transition: background .18s; cursor: pointer; }
   .legend .row:hover { background: var(--input-bg); }
@@ -259,6 +303,7 @@
   .tag.agy { background: rgba(139,123,255,.15); color: #6b5ae0; }
   .tag.cdx { background: rgba(94,230,168,.13); color: #1a9c63; }
   .tag.trae { background: rgba(255,143,107,.15); color: #c25a30; }
+  .tag.src { background: rgba(255,209,102,.15); color: #b98a1f; }
   body:not(.light) .tag.dsh { color: #8fe9ff; }
   body:not(.light) .tag.agy { color: #b6a8ff; }
   body:not(.light) .tag.cdx { color: #7cf0bd; }
@@ -386,7 +431,23 @@
       <input type="date" id="fromDate"> <span>→</span> <input type="date" id="toDate">
     </div>
     <div class="chips" id="toolChips"></div>
+    <div class="chips" id="sourceChips" style="display:none"></div>
     <div class="spacer"></div>
+    <div class="model-picker">
+      <button class="btn" id="modelBtn" title="按模型筛选（可多选）">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        模型 <span class="cnt" id="modelCount"></span>
+      </button>
+      <div class="mp-panel" id="mpPanel">
+        <div class="mp-head">
+          <input type="text" id="mpSearch" placeholder="搜索模型…">
+          <button class="btn sm" id="mpAll">全选</button>
+          <button class="btn sm" id="mpNone">清空</button>
+        </div>
+        <div class="mp-list" id="mpList"></div>
+        <div class="mp-foot" id="mpFoot">—</div>
+      </div>
+    </div>
     <div class="seg" id="grainSeg">
       <button data-grain="day" class="on">日</button>
       <button data-grain="week">周</button>
@@ -394,6 +455,8 @@
     </div>
     <button class="btn" id="exportCsv" title="导出当前视图为 CSV">CSV</button>
     <button class="btn" id="exportJson" title="导出当前视图为 JSON">JSON</button>
+    <button class="btn" id="importBtn" title="导入其他机器的 CSV/JSON 导出">导入</button>
+    <input type="file" id="importFile" accept=".csv,.json" style="display:none">
   </div>
 
   <nav class="tabs reveal">
@@ -429,7 +492,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { data: null, tab: "overview", sortDir: "desc", grain: "day", search: "", from: "", to: "", tools: new Set(), isDemo: false, allTools: [] };
+const state = { data: null, tab: "overview", grain: "day", search: "", from: "", to: "", tools: new Set(), models: new Set(), sources: new Set(), isDemo: false, allTools: [], allModels: [], allSources: [],
+  sort: { models: { key: "total", dir: "desc" }, daily: { key: "date", dir: "desc" } } };
 const COLORS = ["#6ee7ff", "#8b7bff", "#ff8f6b", "#5ee6a8", "#ffd166", "#ff6b9d", "#a78bfa", "#38bdf8", "#fb923c", "#34d399", "#f472b6", "#facc15"];
 const TOOL_COLORS = { DSH: "#6ee7ff", Antigravity: "#8b7bff", Codex: "#5ee6a8", "Trae CN": "#ff8f6b" };
 const TOOL_LABELS = { DSH: "DSH", Antigravity: "Gemini (Antigravity)", Codex: "Codex (GPT)", "Trae CN": "Trae CN" };
@@ -527,6 +591,8 @@ function filteredRows() {
   if (state.from) rows = rows.filter(r => r.date >= state.from);
   if (state.to) rows = rows.filter(r => r.date <= state.to);
   if (state.tools.size) rows = rows.filter(r => state.tools.has(r.tool));
+  if (state.models.size) rows = rows.filter(r => state.models.has(r.model));
+  if (state.sources.size) rows = rows.filter(r => state.sources.has(r.source || "local"));
   if (state.search) {
     const q = state.search.toLowerCase();
     rows = rows.filter(r => (r.model || "").toLowerCase().includes(q) || (r.workspace || "").toLowerCase().includes(q) || (r.tool || "").toLowerCase().includes(q));
@@ -605,7 +671,71 @@ function render() {
     el.classList.toggle("on", state.tools.has(el.dataset.toolChip));
   });
 
+  // source chips (only shown when imported sources exist)
+  const allSources = [...new Set((d.rows || []).map(r => r.source || "local"))];
+  const srcEl = $("#sourceChips");
+  if (srcEl) {
+    const show = allSources.length > 1 || (allSources.length === 1 && allSources[0] !== "local");
+    srcEl.style.display = show ? "flex" : "none";
+    if (show && allSources.join(",") !== state.allSources.join(",")) {
+      state.allSources = allSources;
+      srcEl.innerHTML = allSources.map(s => `<button class="chip" data-source-chip="${esc(s)}"><i class="dot" style="background:${s === "local" ? "#5ee6a8" : "#ffd166"}"></i>${s === "local" ? "本机" : esc(s)}</button>`).join("");
+    }
+    $$("[data-source-chip]").forEach(el => el.classList.toggle("on", state.sources.has(el.dataset.sourceChip)));
+  }
+
+  renderModelPicker();
+  renderActiveFilters();
+
   renderTab();
+}
+
+/* ---------- model picker ---------- */
+function modelTotals() {
+  const d = state.data;
+  const map = new Map();
+  (d.rows || []).forEach(r => {
+    if (state.tools.size && !state.tools.has(r.tool)) return;
+    const k = r.tool + "\u0001" + r.model;
+    if (!map.has(k)) map.set(k, { tool: r.tool, model: r.model, total: 0 });
+    map.get(k).total += r.total;
+  });
+  return [...map.values()].sort((a, b) => b.total - a.total);
+}
+
+function renderModelPicker() {
+  const q = ($("#mpSearch") && $("#mpSearch").value || "").trim().toLowerCase();
+  const items = modelTotals().filter(x => !q || x.model.toLowerCase().includes(q));
+  const max = Math.max(1, ...items.map(x => x.total));
+  $("#mpList").innerHTML = items.map(x => `
+    <label class="mp-item">
+      <input type="checkbox" data-mp-model="${esc(x.model)}" ${state.models.has(x.model) ? "checked" : ""}>
+      <span class="dot" style="background:${TOOL_COLORS[x.tool] || "#888"}"></span>
+      <span class="mnm" title="${esc(x.model)}">${esc(x.model)}</span>
+      <span class="mtok">${fmt(x.total)}</span>
+    </label>`).join("") || `<div style="padding:16px;text-align:center;color:var(--dim2);font-size:12px">没有匹配的模型</div>`;
+  const sel = state.models.size;
+  $("#modelCount").textContent = sel ? String(sel) : "";
+  $("#mpFoot").textContent = sel ? `已选 ${sel} 个模型 · 点击勾选增减，总花费与图表会同步变化` : "勾选一个或多个模型，只看它们的总花费";
+}
+
+function renderActiveFilters() {
+  const parts = [];
+  if (state.models.size) {
+    parts.push(`<span class="af">模型：${[...state.models].map(m => esc(m)).join("、")}<button data-clear-models title="清空模型筛选">×</button></span>`);
+  }
+  if (state.from || state.to) {
+    parts.push(`<span class="af">日期：${esc(state.from || "…")} → ${esc(state.to || "…")}<button data-clear-dates title="清空日期筛选">×</button></span>`);
+  }
+  let el = $("#activeFilters");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "activeFilters";
+    el.className = "active-filters";
+    const toolbar = document.querySelector(".toolbar");
+    toolbar.parentNode.insertBefore(el, toolbar.nextSibling);
+  }
+  el.innerHTML = parts.join("");
 }
 
 function renderTab() {
@@ -656,6 +786,7 @@ function viewOverview(rows, agg) {
   }).join("");
 
   const total = byTool.reduce((a, x) => a + x.total, 0) || 1;
+  const totalTokens = total;
   let offset = 0; const R = 70, C = 2 * Math.PI * R;
   const donutHtml = byTool.map((x, i) => {
     const len = (x.total / total) * C;
@@ -702,6 +833,8 @@ function viewOverview(rows, agg) {
         </div>
       </section>
 
+      ${heatmapHtml(rows)}
+
       <section class="card span-5 reveal">
         <h2>工具占比</h2>
         <div class="hint">总 Token 分布 · 点击查看详情</div>
@@ -711,7 +844,7 @@ function viewOverview(rows, agg) {
               <circle r="${R}" cx="84" cy="84" stroke="var(--input-bg)" stroke-dasharray="${C} 0" />
               ${donutHtml}
             </svg>
-            <div class="center"><b>${byTool.length}</b><span>套工具</span></div>
+            <div class="center"><b>${fmt(totalTokens)}</b><span>总 Token</span></div>
           </div>
           <div class="legend">${legendHtml}</div>
         </div>
@@ -739,8 +872,23 @@ function viewOverview(rows, agg) {
 
 /* ---------- models ---------- */
 function viewModels(agg) {
-  const byModel = Object.entries(agg.byModel).map(([k, v]) => ({ key: k.split("\u0001"), ...v })).sort((a, b) => b.total - a.total);
+  const byModel = Object.entries(agg.byModel).map(([k, v]) => ({ key: k.split("\u0001"), ...v }));
+  const key = state.sort.models.key;
+  const dir = state.sort.models.dir;
+  const strKeys = { tool: 0, model: 0 };
+  byModel.sort((a, b) => {
+    let va, vb;
+    if (key === "tool") { va = a.key[0]; vb = b.key[0]; }
+    else if (key === "model") { va = a.key[1]; vb = b.key[1]; }
+    else { va = Number(a[key] || 0); vb = Number(b[key] || 0); }
+    const cmp = typeof va === "string" ? (va < vb ? -1 : va > vb ? 1 : 0) : va - vb;
+    return dir === "desc" ? -cmp : cmp;
+  });
   const max = Math.max(1, ...byModel.map(x => x.total));
+  const th = (label, k, cls = "") => {
+    const on = key === k;
+    return `<th class="sortable ${cls}" data-sort="${k}">${label}${on ? `<span class="arrow">${dir === "desc" ? "▼" : "▲"}</span>` : ""}</th>`;
+  };
   const rows = byModel.map(x => `
     <tr class="clickable" data-model="${esc(x.key[1])}">
       <td>${toolTag(x.key[0])}</td>
@@ -756,10 +904,10 @@ function viewModels(agg) {
   return `
     <section class="card reveal">
       <h2>全部模型</h2>
-      <div class="hint">共 ${byModel.length} 个模型 · 按总 Token 排序 · 点击查看详情</div>
+      <div class="hint">共 ${byModel.length} 个模型 · 点击表头排序 · 点击行查看详情</div>
       <div style="overflow-x:auto">
       <table class="table">
-        <thead><tr><th>工具</th><th>模型</th><th class="num">调用</th><th class="num">总 Token</th><th class="num">新输入</th><th class="num">输出</th><th class="num">缓存</th><th class="num">费用</th><th></th></tr></thead>
+        <thead><tr>${th("工具", "tool")}${th("模型", "model")}${th("调用", "calls", "num")}${th("总 Token", "total", "num")}${th("新输入", "input", "num")}${th("输出", "output", "num")}${th("缓存", "cache", "num")}${th("费用", "costCNY", "num")}<th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
     </section>`;
@@ -786,18 +934,30 @@ function viewProjects(agg) {
 
 /* ---------- daily ---------- */
 function viewDaily(rows) {
-  const dir = state.sortDir;
+  const key = state.sort.daily.key;
+  const dir = state.sort.daily.dir;
   const sorted = rows.slice().sort((a, b) => {
-    if (a.date !== b.date) return dir === "desc" ? (a.date < b.date ? 1 : -1) : (a.date < b.date ? -1 : 1);
-    return b.total - a.total;
+    let va, vb;
+    if (key === "date" || key === "tool" || key === "workspace" || key === "model" || key === "source") {
+      va = String(a[key] || ""); vb = String(b[key] || "");
+      const cmp = va < vb ? -1 : va > vb ? 1 : 0;
+      return dir === "desc" ? -cmp : cmp;
+    }
+    va = Number(a[key] || 0); vb = Number(b[key] || 0);
+    return dir === "desc" ? vb - va : va - vb;
   });
   const max = Math.max(1, ...sorted.map(r => r.total));
+  const th = (label, k, cls = "") => {
+    const on = key === k;
+    return `<th class="sortable ${cls}" data-sort="${k}">${label}${on ? `<span class="arrow">${dir === "desc" ? "▼" : "▲"}</span>` : ""}</th>`;
+  };
   const body = sorted.map(r => `
     <tr class="clickable" data-ws="${esc(r.workspace)}">
       <td>${r.date}</td>
       <td>${toolTag(r.tool)}</td>
       <td>${esc(r.workspace)}</td>
       <td>${esc(r.model)}</td>
+      <td>${r.source && r.source !== "local" ? `<span class="tag src">${esc(r.source)}</span>` : `<span class="tag">本机</span>`}</td>
       <td class="num">${r.calls.toLocaleString()}</td>
       <td class="num">${fmt(r.total)}</td>
       <td class="num money ${r.costCNY ? "" : "muted"}">${r.costCNY ? fmtMoneyShort(r.costCNY) : "—"}</td>
@@ -806,13 +966,10 @@ function viewDaily(rows) {
   return `
     <section class="card reveal">
       <h2>每日明细</h2>
-      <div class="hint">日期 × 工具 × 项目 × 模型 · 共 ${sorted.length} 行 · 点击行查看项目</div>
-      <div style="margin-bottom:10px">
-        <button class="btn" id="sortBtn">日期：${dir === "desc" ? "新→旧" : "旧→新"} ⇅</button>
-      </div>
+      <div class="hint">日期 × 工具 × 项目 × 模型 × 来源 · 共 ${sorted.length} 行 · 点击表头排序 · 点击行查看项目</div>
       <div style="overflow-x:auto">
       <table class="table">
-        <thead><tr><th>日期</th><th>工具</th><th>项目</th><th>模型</th><th class="num">调用</th><th class="num">总 Token</th><th class="num">费用</th><th></th></tr></thead>
+        <thead><tr>${th("日期", "date")}${th("工具", "tool")}${th("项目", "workspace")}${th("模型", "model")}${th("来源", "source")}${th("调用", "calls", "num")}${th("总 Token", "total", "num")}${th("费用", "costCNY", "num")}<th></th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>
     </section>`;
@@ -938,7 +1095,7 @@ function csvEscape(v) {
 
 $("#exportCsv").addEventListener("click", () => {
   const rows = filteredRows();
-  const head = ["date", "tool", "workspace", "model", "provider", "calls", "total", "input", "output", "cache", "costCNY", "costUSD"];
+  const head = ["date", "tool", "workspace", "model", "provider", "source", "calls", "total", "input", "output", "cache", "costCNY", "costUSD"];
   const lines = [head.join(",")];
   rows.forEach(r => lines.push(head.map(h => csvEscape(r[h])).join(",")));
   download("token-ledger.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
@@ -947,9 +1104,59 @@ $("#exportCsv").addEventListener("click", () => {
 
 $("#exportJson").addEventListener("click", () => {
   const rows = filteredRows();
-  const payload = { exportedAt: new Date().toISOString(), filters: { from: state.from, to: state.to, tools: [...state.tools], search: state.search }, rows };
+  const payload = { exportedAt: new Date().toISOString(), filters: { from: state.from, to: state.to, tools: [...state.tools], models: [...state.models], search: state.search }, rows };
   download("token-ledger.json", JSON.stringify(payload, null, 2), "application/json");
   toast("已导出 JSON（" + rows.length + " 行）");
+});
+
+/* ---------- model picker events ---------- */
+$("#modelBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  $("#mpPanel").classList.toggle("show");
+  if ($("#mpPanel").classList.contains("show")) {
+    renderModelPicker();
+    $("#mpSearch").focus();
+  }
+});
+$("#mpPanel").addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", () => $("#mpPanel").classList.remove("show"));
+$("#mpSearch").addEventListener("input", () => renderModelPicker());
+$("#mpList").addEventListener("change", e => {
+  const cb = e.target.closest("[data-mp-model]");
+  if (!cb) return;
+  const m = cb.dataset.mpModel;
+  if (cb.checked) state.models.add(m); else state.models.delete(m);
+  render();
+});
+$("#mpAll").addEventListener("click", () => {
+  modelTotals().forEach(x => state.models.add(x.model));
+  render();
+});
+$("#mpNone").addEventListener("click", () => { state.models.clear(); render(); });
+document.addEventListener("click", e => {
+  if (e.target && e.target.matches("[data-clear-models]")) { state.models.clear(); render(); }
+  if (e.target && e.target.matches("[data-clear-dates]")) { state.from = ""; state.to = ""; $("#fromDate").value = ""; $("#toDate").value = ""; render(); }
+});
+
+$("#importBtn").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  toast("正在导入 " + f.name + " …");
+  try {
+    const fd = new FormData();
+    fd.append("file", f, f.name);
+    fd.append("source", f.name.replace(/\.(csv|json)$/i, ""));
+    const res = await fetch("/api/import", { method: "POST", body: fd });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "导入失败");
+    toast("已导入 " + j.source + "（" + j.rows + " 行），总 Token " + fmt(j.total));
+    await load();
+  } catch (err) {
+    toast("导入失败：" + err.message);
+  } finally {
+    e.target.value = "";
+  }
 });
 
 /* ---------- filters ---------- */
@@ -965,6 +1172,13 @@ $("#toolChips").addEventListener("click", e => {
   if (!chip) return;
   const t = chip.dataset.toolChip;
   if (state.tools.has(t)) state.tools.delete(t); else state.tools.add(t);
+  render();
+});
+$("#sourceChips").addEventListener("click", e => {
+  const chip = e.target.closest("[data-source-chip]");
+  if (!chip) return;
+  const s = chip.dataset.sourceChip;
+  if (state.sources.has(s)) state.sources.delete(s); else state.sources.add(s);
   render();
 });
 $("#grainSeg").addEventListener("click", e => {
@@ -1035,7 +1249,84 @@ document.addEventListener("click", e => {
     state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
     renderTab();
   }
+  const th = e.target && e.target.closest ? e.target.closest("th[data-sort]") : null;
+  if (th) {
+    const k = th.dataset.sort;
+    const scope = state.tab === "daily" ? "daily" : state.tab === "models" ? "models" : null;
+    if (!scope) return;
+    const cur = state.sort[scope];
+    if (cur.key === k) cur.dir = cur.dir === "desc" ? "asc" : "desc";
+    else { cur.key = k; cur.dir = "desc"; }
+    renderTab();
+  }
 });
+
+/* ---------- contribution heatmap ---------- */
+function heatmapHtml(rows) {
+  const byDay = {};
+  rows.forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + r.total; });
+  const days = Object.keys(byDay).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  if (!days.length) return "";
+  const end = new Date(days[days.length - 1] + "T00:00:00");
+  const minDate = new Date(days[0] + "T00:00:00");
+  let start = new Date(minDate); start.setDate(start.getDate() - start.getDay());
+  // show at most 53 weeks, aligned to Sunday
+  const earliestAllowed = new Date(end); earliestAllowed.setDate(earliestAllowed.getDate() - 52 * 7);
+  if (start < earliestAllowed) { start = new Date(earliestAllowed); start.setDate(start.getDate() - start.getDay()); }
+  const totalDays = Math.round((end - start) / 86400000);
+  const weeks = Math.ceil((totalDays + 1) / 7);
+  let max = 1;
+  Object.values(byDay).forEach(v => { if (v > max) max = v; });
+
+  const level = v => {
+    if (!v) return 0;
+    const r = v / max;
+    if (r > 0.8) return 5;
+    if (r > 0.6) return 4;
+    if (r > 0.4) return 3;
+    if (r > 0.2) return 2;
+    return 1;
+  };
+
+  const cols = [];
+  for (let w = 0; w < weeks; w++) {
+    const col = [];
+    for (let d = 0; d < 7; d++) {
+      const dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d);
+      const key = dt.toISOString().slice(0, 10);
+      const val = byDay[key] || 0;
+      const lvl = level(val);
+      const inRange = dt <= end;
+      col.push(`<div class="hm-cell${inRange && val > 0 ? " l" + lvl : ""}" title="${key} · ${fmt(val)} token"></div>`);
+    }
+    cols.push(`<div class="hm-col">${col.join("")}</div>`);
+  }
+
+  // month labels: one per column, shown when the month changes
+  const monthsRow = [];
+  let lastMonth = -1;
+  for (let w = 0; w < weeks; w++) {
+    const dt = new Date(start); dt.setDate(start.getDate() + w * 7);
+    const m = dt.getMonth();
+    if (m !== lastMonth) { monthsRow.push(`<span>${m + 1}月</span>`); lastMonth = m; }
+    else monthsRow.push(`<span></span>`);
+  }
+
+  const total = Object.values(byDay).reduce((a, b) => a + b, 0);
+  return `
+    <section class="card span-12 reveal">
+      <h2>Token 贡献热力图</h2>
+      <div class="hint">按天统计 Token 用量 · 共 ${days.length} 天有记录 · 累计 ${fmt(total)} · 悬停查看当天</div>
+      <div class="heatmap">
+        <div class="hm-days"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="hm-grid-wrap">
+          <div class="hm-months-row">${monthsRow.join("")}</div>
+          <div class="hm-grid">${cols.join("")}</div>
+        </div>
+      </div>
+      <div class="hm-legend">少 <span class="hm-cell"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span><span class="hm-cell l5"></span> 多</div>
+    </section>`;
+}
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: 0.08 });
 setTimeout(() => $$(".reveal").forEach(el => io.observe(el)), 100);

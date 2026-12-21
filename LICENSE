@@ -1,4 +1,4 @@
-MIT License (Non-Commercial)
+MIT License with Non-Commercial Restriction (MIT-NC)
 
 Copyright (c) 2026 Token Ledger contributors
 
@@ -12,13 +12,16 @@ furnished to do so, subject to the following conditions:
 1. The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
 
-2. NON-COMMERCIAL USE ONLY. You may not use this Software, in whole or in
-   part, for any commercial purpose, including but not limited to selling the
-   Software, incorporating it into a commercial product or paid service, or
-   using it to generate revenue, without prior written permission from the
-   copyright holder. Internal use within a for-profit organization to support
-   its own development work is permitted, provided the Software itself is not
-   resold or offered as a paid service.
+2. NON-COMMERCIAL USE ONLY (the "NC" restriction). You may not use this
+   Software, in whole or in part, for any commercial purpose without prior
+   written permission from the copyright holder. "Commercial purpose" means,
+   without limitation, selling the Software, incorporating it into a commercial
+   product or paid service, or using it to generate revenue. Internal use by a
+   for-profit organization to support its own development work is permitted, as
+   long as the Software itself is not resold or offered as a paid service.
+
+3. Any modified or redistributed version must retain this license and clearly
+   state that it is a modified version, if applicable.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
