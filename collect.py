@@ -189,6 +189,146 @@ def _codex_cost(model, input_tokens, output_tokens, cached_tokens):
 
 
 # --------------------------------------------------------------------------- #
+# Estimated CNY prices for rows that carry NO cost (imported CSV/JSON from
+# another machine, or models the local wallet never billed).
+# Tuple = (fresh input, output, cache hit) per 1M tokens in CNY.
+#
+# Sources (checked 2026-12-22):
+#  - DeepSeek API: https://api-docs.deepseek.com/quick_start/pricing/
+#      deepseek-v4-pro: cache $0.044 / miss $1.32 / out $3.96 per 1M (peak) x 6.72
+#  - Z.AI / BigModel GLM: https://docs.bigmodel.cn/cn/guide/start/pricing
+#      GLM-5.3-Flash: 0.8 in / 2.8 out / 0.23 cache (CNY)
+#  - xAI: https://docs.grok.com/developers/pricing  (USD x 6.72)
+#      grok-4.5: 2 / 6 / 0.30     grok-4.7: 2 / 6 / 0.50
+#  - Kimi: https://www.kimi.com/resources/kimi-k3-1-pro-pricing (CNY)
+#      kimi-k3.1-pro: 13 / 68 / 1.30
+#  - StepFun: https://platform.stepfun.com/docs/zh/guides/pricing/details
+#      step-5 / step-5-preview: 7 / 20 / 0.70 (CNY)
+#  - Tencent Hunyuan: https://cloud.tencent.cn/document/product/1823/130055
+#      hy3: 1 / 4 / 0.25   hy4-preview: 6 / 18 / 0.30 (CNY)
+#  - Qoder: https://docs.qoder.com/user-guide/chat/model-tier-selector
+#      Credits multiplier relative to 1.0x reference (taken as Kimi-K3.1-Pro list
+#      price 13 / 68 / 1.30 CNY): Auto .3x, Ultimate 2.0x, Fast .6x,
+#      Qwen3.8-Max .5x, DeepSeek-Flash .1x, Efficient .1x.
+#      Unknown aliases are priced at 1.0x.  These are rough estimates because
+#      Qoder bills by Credits on a subscription plan.
+#  - GPT models are priced in USD by CODEX_PRICES and converted at usdToCny.
+# --------------------------------------------------------------------------- #
+EST_PRICE_CNY = {
+    # DeepSeek (peak / official)
+    "deepseek-v4-pro": (1.32 * 6.72, 3.96 * 6.72, 0.044 * 6.72),
+    # GLM
+    "glm-5.3-flash": (0.8, 2.8, 0.23),
+    # xAI Grok
+    "grok-4.5": (2.00 * 6.72, 6.00 * 6.72, 0.30 * 6.72),
+    "grok-4.7": (2.00 * 6.72, 6.00 * 6.72, 0.50 * 6.72),
+    # Kimi
+    "kimi-k3.1-pro": (13.0, 68.0, 1.3),
+    "kimi-k3": (20.0, 100.0, 2.0),
+    # StepFun
+    "step-5": (7.0, 20.0, 0.7),
+    "step-5-preview": (7.0, 20.0, 0.7),
+    # Tencent Hunyuan
+    "hy3": (1.0, 4.0, 0.25),
+    "hy3-x": (1.0, 4.0, 0.25),
+    "hy4-preview": (6.0, 18.0, 0.3),
+    # Qoder credit tiers (multiplier x 13 / 68 / 1.30)
+    "quest-auto": (13 * 0.3, 68 * 0.3, 1.3 * 0.3),
+    "auto": (13 * 0.3, 68 * 0.3, 1.3 * 0.3),
+    "quest-ultimate": (13 * 2.0, 68 * 2.0, 1.3 * 2.0),
+    "performance": (13 * 0.6, 68 * 0.6, 1.3 * 0.6),
+    "lite": (13 * 0.1, 68 * 0.1, 1.3 * 0.1),
+    "qmodel_38max": (13 * 0.5, 68 * 0.5, 1.3 * 0.5),
+    "qmodel_preview": (13 * 0.5, 68 * 0.5, 1.3 * 0.5),
+    "dfmodel": (13 * 0.1, 68 * 0.1, 1.3 * 0.1),
+    # ambiguous Qoder aliases -> 1.0x reference
+    "cmodel": (13.0, 68.0, 1.3),
+    "custom_model": (13.0, 68.0, 1.3),
+    "unknown": (13.0, 68.0, 1.3),
+}
+
+
+def _estimate_cost_cny(model, total, inp, out, cache, wallet_cny_per_token, usd_rate):
+    """Estimate CNY cost for a row that has no recorded cost.
+
+    Priority:
+      1. the local DSH wallet's realised CNY per token for the same model
+      2. official OpenAI USD rates (CODEX_PRICES) x usd_rate
+      3. EST_PRICE_CNY table (fresh input / output / cache hit)
+    Returns 0.0 when the model has no known price.
+    """
+    if total <= 0:
+        return 0.0
+    name = _norm_model_name(model)
+    rate_per_tok = wallet_cny_per_token.get(model) or wallet_cny_per_token.get(name)
+    if rate_per_tok:
+        return total * rate_per_tok
+    pr = CODEX_PRICES.get(name)
+    if pr:
+        fresh = max(0, inp - cache)
+        return (fresh * pr[0] + cache * pr[2] + out * pr[1]) / 1_000_000.0 * usd_rate
+    pr = EST_PRICE_CNY.get(name)
+    if pr:
+        return (max(0, inp) * pr[0] + cache * pr[2] + max(0, out) * pr[1]) / 1_000_000.0
+    return 0.0
+
+
+MODEL_ALIASES = {
+    "kimi-k3-1": "kimi-k3",
+    "deepseek-v4-flash": "deepseek-flash",
+}
+
+
+def _norm_model_name(model):
+    """Normalise a model name: strip provider prefixes (e.g. 'cn:') and map aliases."""
+    if not model:
+        return ""
+    name = str(model).strip()
+    if ":" in name:
+        name = name.rsplit(":", 1)[-1]
+    return MODEL_ALIASES.get(name, name)
+
+
+def fill_estimated_costs(rows, wal, usd_rate, log=print):
+    """Fill costCNY for rows that have zero cost, marking them costEst=True."""
+    wallet_rate = {}
+    if wal:
+        for model, v in wal.get("by_model", {}).items():
+            tok, cost = v[1], v[2]
+            if tok > 0 and cost > 0:
+                wallet_rate[model] = cost / tok
+    # Also reuse the blended rate of rows already priced from a real ledger
+    # (e.g. Antigravity) so same-named models elsewhere are estimated alike.
+    priced = {}
+    for r in rows:
+        if (r.get("costCNY") or 0) > 0 and r.get("total", 0) > 0 and not r.get("costEst"):
+            name = _norm_model_name(r.get("model", ""))
+            a = priced.setdefault(name, [0, 0.0])
+            a[0] += r["total"]
+            a[1] += r["costCNY"]
+    for name, (tok, cost) in priced.items():
+        wallet_rate.setdefault(name, cost / tok)
+
+    n = 0
+    for r in rows:
+        if (r.get("costCNY") or 0) > 0 or (r.get("costUSD") or 0) > 0:
+            continue
+        if not r.get("total"):
+            continue
+        c = _estimate_cost_cny(
+            r.get("model", ""), r.get("total", 0), r.get("input", 0),
+            r.get("output", 0), r.get("cache", 0), wallet_rate, usd_rate,
+        )
+        if c > 0:
+            r["costCNY"] = round(c, 6)
+            r["costEst"] = True
+            n += 1
+    if n:
+        log(f"Estimated cost for {n} unpriced rows (costEst=True)")
+    return n
+
+
+# --------------------------------------------------------------------------- #
 # DSH
 # --------------------------------------------------------------------------- #
 def _dsh_usage(o):
@@ -728,6 +868,8 @@ def build(verbose=True):
                 "provider": "codex",
                 "calls": c[0], "total": c[1], "input": c[2], "output": c[3],
                 "cache": c[4], "costUSD": usd, "costCNY": round(usd * rate, 6),
+                # Codex uses a ChatGPT plan: this is an API-equivalent estimate
+                "costEst": usd > 0,
             })
     if trae:
         for (day, ws, model, provider), c in trae["cells"].items():
@@ -746,9 +888,13 @@ def build(verbose=True):
     imported = load_imports(log)
     rows.extend(imported)
 
+    # Imported rows (and any local row without a real ledger price) carry no
+    # cost: fill an estimated CNY cost and flag it (costEst=True).
+    fill_estimated_costs(rows, wal, rate, log)
+
     # Aggregated summaries for the UI (kept in the JSON so the page opens instantly)
     def agg(keyfn):
-        out = defaultdict(lambda: [0, 0, 0, 0, 0, 0.0, 0.0])
+        out = defaultdict(lambda: [0, 0, 0, 0, 0, 0.0, 0.0, 0, 0])
         for r in rows:
             k = keyfn(r)
             if isinstance(k, list):
@@ -761,10 +907,14 @@ def build(verbose=True):
             a[4] += r["cache"]
             a[5] += r["costCNY"]
             a[6] += r["costUSD"]
+            a[7] += 1
+            if r.get("costEst"):
+                a[8] += 1
         return [
             {"key": list(k) if isinstance(k, tuple) else k,
              "calls": v[0], "total": v[1], "input": v[2], "output": v[3],
-             "cache": v[4], "costCNY": round(v[5], 4), "costUSD": round(v[6], 4)}
+             "cache": v[4], "costCNY": round(v[5], 4), "costUSD": round(v[6], 4),
+             "costEst": bool(v[8])}
             for k, v in sorted(out.items(), key=lambda kv: -kv[1][1])
         ]
 
@@ -772,6 +922,7 @@ def build(verbose=True):
         "generatedAt": _dt.datetime.now(TZ).isoformat(timespec="seconds"),
         "timezone": "Asia/Shanghai (UTC+8)",
         "usdToCny": rate,
+        "hasEstimatedCost": any(r.get("costEst") for r in rows),
         "rows": rows,
         "summary": {
             "byDate": agg(lambda r: r["date"]),

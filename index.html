@@ -514,6 +514,14 @@ function fmtMoneyShort(n) {
   if (n >= 1e4) return "¥" + (n / 1e4).toFixed(2) + "万";
   return "¥" + n.toFixed(2);
 }
+/* Cost text with an "≈" prefix when the value contains estimated rows.
+   x is either a row ({costEst:bool}) or an aggregate ({est:count}). */
+function money(x, short) {
+  if (!x || !x.costCNY) return "—";
+  const s = short === false ? fmtMoney(x.costCNY) : fmtMoneyShort(x.costCNY);
+  const est = x.costEst || x.est > 0;
+  return (est ? "≈" : "") + s;
+}
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 function toast(msg) {
@@ -611,9 +619,10 @@ function aggregate(rows) {
       byProvider: r.provider || r.tool,
     };
     for (const [g, k] of Object.entries(keys)) {
-      const cell = out[g][k] || (out[g][k] = { calls: 0, total: 0, input: 0, output: 0, cache: 0, costCNY: 0, costUSD: 0 });
+      const cell = out[g][k] || (out[g][k] = { calls: 0, total: 0, input: 0, output: 0, cache: 0, costCNY: 0, costUSD: 0, est: 0 });
       cell.calls += r.calls; cell.total += r.total; cell.input += r.input; cell.output += r.output;
       cell.cache += r.cache; cell.costCNY += r.costCNY || 0; cell.costUSD += r.costUSD || 0;
+      if (r.costEst) cell.est += 1;
     }
   });
   return out;
@@ -643,16 +652,17 @@ function render() {
   const grand = sum("total");
   countUp($("#grand"), grand);
   $("#grandSub").textContent =
-    `${rows.length} 条记录 · ${sum("calls").toLocaleString()} 次模型调用 · ${state.grain === "day" ? "按日" : state.grain === "week" ? "按周" : "按月"}汇总 · 生成于 ${d.generatedAt ? d.generatedAt.replace("T", " ").slice(0, 16) : "—"}`;
+    `${rows.length} 条记录 · ${sum("calls").toLocaleString()} 次模型调用 · ${state.grain === "day" ? "按日" : state.grain === "week" ? "按周" : "按月"}汇总${rows.some(r => r.costEst) ? " · 费用含估算(≈)" : ""} · 生成于 ${d.generatedAt ? d.generatedAt.replace("T", " ").slice(0, 16) : "—"}`;
 
   const agg = aggregate(rows);
   const byTool = Object.entries(agg.byTool).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => b.total - a.total);
   const totalCny = sum("costCNY");
+  const hasEst = rows.some(r => r.costEst);
   const kpis = [
     { k: "工具数", v: byTool.length, s: "套" },
     { k: "项目 / 工作区", v: Object.keys(agg.byWorkspace).length, s: "个" },
     { k: "模型数", v: Object.keys(agg.byModel).length, s: "个" },
-    { k: "累计费用", v: fmtMoneyShort(totalCny), raw: true, money: true },
+    { k: "累计费用", v: (hasEst ? "≈" : "") + fmtMoneyShort(totalCny), raw: true, money: true },
     { k: "调用次数", v: fmt(sum("calls")), s: "" },
   ];
   $("#kpis").innerHTML = kpis.map(x => `
@@ -779,7 +789,7 @@ function viewOverview(rows, agg) {
       `<i style="display:block;height:${((dayTool[x.key][t] || 0) / x.total) * 100}%;background:${TOOL_COLORS[t]}"></i>`
     ).join("");
     return `<div class="bar-wrap">
-      <div class="tip"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${x.calls.toLocaleString()} 次调用${x.costCNY ? `<br>${fmtMoney(x.costCNY)}` : ""}<br>${toolOrder.filter(t => dayTool[x.key] && dayTool[x.key][t]).map(t => `${TOOL_LABELS[t]} ${fmt(dayTool[x.key][t])}`).join("<br>")}</div>
+      <div class="tip"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${x.calls.toLocaleString()} 次调用${x.costCNY ? `<br>${money(x)}` : ""}<br>${toolOrder.filter(t => dayTool[x.key] && dayTool[x.key][t]).map(t => `${TOOL_LABELS[t]} ${fmt(dayTool[x.key][t])}`).join("<br>")}</div>
       <div class="bar" data-h="${h}">${parts}</div>
       <div class="x">${esc(x.key.slice(5))}</div>
     </div>`;
@@ -807,7 +817,7 @@ function viewOverview(rows, agg) {
       <td>${esc(x.key[1])}</td>
       <td class="num">${x.calls.toLocaleString()}</td>
       <td class="num">${fmt(x.total)}</td>
-      <td class="num money ${x.costCNY ? "" : "muted"}">${x.costCNY ? fmtMoneyShort(x.costCNY) : "—"}</td>
+      <td class="num money ${x.costCNY ? "" : "muted"}">${money(x)}</td>
       <td style="width:100px"><div class="mini-bar"><i data-w="${(x.total / maxModel) * 100}"></i></div></td>
     </tr>`).join("");
 
@@ -818,7 +828,7 @@ function viewOverview(rows, agg) {
       <td>${esc(x.key)}</td>
       <td class="num">${x.calls.toLocaleString()}</td>
       <td class="num">${fmt(x.total)}</td>
-      <td class="num money ${x.costCNY ? "" : "muted"}">${x.costCNY ? fmtMoneyShort(x.costCNY) : "—"}</td>
+      <td class="num money ${x.costCNY ? "" : "muted"}">${money(x)}</td>
       <td style="width:110px"><div class="mini-bar"><i data-w="${(x.total / maxWs) * 100}"></i></div></td>
     </tr>`).join("");
 
@@ -898,7 +908,7 @@ function viewModels(agg) {
       <td class="num">${fmtFull(x.input)}</td>
       <td class="num">${fmtFull(x.output)}</td>
       <td class="num">${fmtFull(x.cache)}</td>
-      <td class="num money ${x.costCNY ? "" : "muted"}">${x.costCNY ? fmtMoney(x.costCNY) : "—"}</td>
+      <td class="num money ${x.costCNY ? "" : "muted"}">${money(x, false)}</td>
       <td style="width:110px"><div class="mini-bar"><i data-w="${(x.total / max) * 100}"></i></div></td>
     </tr>`).join("");
   return `
@@ -925,7 +935,7 @@ function viewProjects(agg) {
       <div style="font-size:24px;font-weight:680;letter-spacing:-.5px">${fmt(x.total)}</div>
       <div class="mini-bar" style="margin:10px 0 12px"><i data-w="${(x.total / max) * 100}"></i></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        ${x.costCNY ? `<span class="tag" style="background:rgba(255,217,138,.14);color:#d99a1f">${fmtMoneyShort(x.costCNY)}</span>` : ""}
+        ${x.costCNY ? `<span class="tag" style="background:rgba(255,217,138,.14);color:#d99a1f">${money(x)}</span>` : ""}
       </div>
     </div>`;
   }).join("");
@@ -960,7 +970,7 @@ function viewDaily(rows) {
       <td>${r.source && r.source !== "local" ? `<span class="tag src">${esc(r.source)}</span>` : `<span class="tag">本机</span>`}</td>
       <td class="num">${r.calls.toLocaleString()}</td>
       <td class="num">${fmt(r.total)}</td>
-      <td class="num money ${r.costCNY ? "" : "muted"}">${r.costCNY ? fmtMoneyShort(r.costCNY) : "—"}</td>
+      <td class="num money ${r.costCNY ? "" : "muted"}">${money(r)}</td>
       <td style="width:90px"><div class="mini-bar"><i data-w="${(r.total / max) * 100}"></i></div></td>
     </tr>`).join("");
   return `
@@ -1007,11 +1017,12 @@ function openWorkspace(ws) {
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
   const mm = Math.max(1, ...Object.values(byModel));
   const dm = Math.max(1, ...Object.values(byDate));
-  openDrawer(ws, `${calls.toLocaleString()} 次调用 · ${fmt(tot)} token${cny ? " · " + fmtMoney(cny) : ""}`, `
+  const costTxt = cny ? ((rows.some(r => r.costEst) ? "≈" : "") + fmtMoney(cny)) : "—";
+  openDrawer(ws, `${calls.toLocaleString()} 次调用 · ${fmt(tot)} token${cny ? " · " + costTxt : ""}`, `
     <div class="dstats">
       <div class="dstat"><div class="k">总 Token</div><div class="v">${fmt(tot)}</div></div>
       <div class="dstat"><div class="k">调用次数</div><div class="v">${calls.toLocaleString()}</div></div>
-      <div class="dstat"><div class="k">费用</div><div class="v money">${cny ? fmtMoney(cny) : "—"}</div></div>
+      <div class="dstat"><div class="k">费用</div><div class="v money">${costTxt}</div></div>
     </div>
     <div class="dsec">工具拆分</div>
     ${top(byTool).map(([t, v]) => `<div class="drow"><span class="nm">${toolTag(t)}</span><span class="bar-mini"><i style="width:${(v / tot) * 100}%"></i></span><span class="vl">${fmt(v)} · ${(v / tot * 100).toFixed(1)}%</span></div>`).join("")}
@@ -1036,11 +1047,12 @@ function openTool(tool) {
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
   const mm = Math.max(1, ...Object.values(byModel));
   const wm = Math.max(1, ...Object.values(byWs));
-  openDrawer(TOOL_LABELS[tool] || tool, `${calls.toLocaleString()} 次调用 · ${fmt(tot)} token${cny ? " · " + fmtMoney(cny) : ""}`, `
+  const costTxt = cny ? ((rows.some(r => r.costEst) ? "≈" : "") + fmtMoney(cny)) : "—";
+  openDrawer(TOOL_LABELS[tool] || tool, `${calls.toLocaleString()} 次调用 · ${fmt(tot)} token${cny ? " · " + costTxt : ""}`, `
     <div class="dstats">
       <div class="dstat"><div class="k">总 Token</div><div class="v">${fmt(tot)}</div></div>
       <div class="dstat"><div class="k">调用次数</div><div class="v">${calls.toLocaleString()}</div></div>
-      <div class="dstat"><div class="k">费用</div><div class="v money">${cny ? fmtMoney(cny) : "—"}</div></div>
+      <div class="dstat"><div class="k">费用</div><div class="v money">${costTxt}</div></div>
     </div>
     <div class="dsec">模型拆分</div>
     ${top(byModel).map(([m, v]) => `<div class="drow"><span class="nm">${esc(m)}</span><span class="bar-mini"><i style="width:${(v / mm) * 100}%"></i></span><span class="vl">${fmt(v)}</span></div>`).join("")}
@@ -1064,11 +1076,12 @@ function openModel(model) {
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
   const wm = Math.max(1, ...Object.values(byWs));
   const dm = Math.max(1, ...Object.values(byDate));
-  openDrawer(model, `${calls.toLocaleString()} 次调用 · ${fmt(tot)} token${cny ? " · " + fmtMoney(cny) : ""}`, `
+  const costTxt = cny ? ((rows.some(r => r.costEst) ? "≈" : "") + fmtMoney(cny)) : "—";
+  openDrawer(model, `${calls.toLocaleString()} 次调用 · ${fmt(tot)} token${cny ? " · " + costTxt : ""}`, `
     <div class="dstats">
       <div class="dstat"><div class="k">总 Token</div><div class="v">${fmt(tot)}</div></div>
       <div class="dstat"><div class="k">调用次数</div><div class="v">${calls.toLocaleString()}</div></div>
-      <div class="dstat"><div class="k">费用</div><div class="v money">${cny ? fmtMoney(cny) : "—"}</div></div>
+      <div class="dstat"><div class="k">费用</div><div class="v money">${costTxt}</div></div>
     </div>
     <div class="dsec">项目拆分</div>
     ${top(byWs).map(([w, v]) => `<div class="drow"><span class="nm">${esc(w)}</span><span class="bar-mini"><i style="width:${(v / wm) * 100}%"></i></span><span class="vl">${fmt(v)}</span></div>`).join("")}

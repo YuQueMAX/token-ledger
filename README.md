@@ -179,6 +179,36 @@ token-ledger/
 - **Codex**: every `token_usage_record` carries the **model name** and the three token classes (fresh input / cached input / output). Cost is estimated from the model's official OpenAI standard rate (`CODEX_PRICES` in `collect.py`, source: [OpenAI API pricing](https://developers.openai.com/api/docs/pricing)), then converted to CNY with the same exchange rate. This is an **API-equivalent estimate** — if you use Codex through a ChatGPT subscription the real bill is the flat plan price, not this number.
 - **Trae**: no local billing data → shown as `—`.
 
+### Estimating costs for imported / unpriced rows
+
+Rows that arrive with `costCNY = 0` (e.g. a CSV/JSON imported from another
+machine whose dashboard had no billing data) are filled by
+`fill_estimated_costs()` and get `costEst: true`; the UI then shows the cost
+with an **`≈`** prefix and the KPI subtitle says 「费用含估算(≈)」.
+
+Estimation priority (CNY per 1M tokens, `(input, output, cache)`):
+
+1. **Local DSH wallet blended rate** for the same model (actual CNY/token seen
+   on this machine), also reused from any already-priced ledger rows.
+2. **OpenAI list price** (`CODEX_PRICES`, USD × `usdToCny`) for `gpt-*` models.
+3. **`EST_PRICE_CNY`** table for other models — list prices checked 2026-12-22:
+
+| Models | Source | input / output / cache (CNY per 1M) |
+|---|---|---|
+| `deepseek-v4-pro` | [DeepSeek API](https://api-docs.deepseek.com/quick_start/pricing/) peak × 6.72 | 8.87 / 26.61 / 0.30 |
+| `glm-5.3-flash` | [BigModel](https://docs.bigmodel.cn/cn/guide/start/pricing) | 0.80 / 2.80 / 0.23 |
+| `grok-4.5`, `grok-4.7` | [xAI](https://docs.grok.com/developers/pricing) USD × 6.72 | 13.44 / 40.32 / 2.02–3.36 |
+| `kimi-k3`, `kimi-k3.1-pro` | [Kimi](https://www.kimi.com/resources/kimi-k3-1-pro-pricing) | 20/100/2.0 · 13/68/1.3 |
+| `step-5`, `step-5-preview` | [StepFun](https://platform.stepfun.com/docs/zh/guides/pricing/details) | 7 / 20 / 0.70 |
+| `hy3`, `hy3-x`, `hy4-preview` | [Tencent Hunyuan](https://cloud.tencent.cn/document/product/1823/130055) | 1/4/0.25 · 6/18/0.30 |
+| Qoder tiers (`quest-auto`, `auto`, `quest-ultimate`, `performance`, `lite`, `qmodel_*`, `dfmodel`, `cmodel`, `custom_model`, `unknown`) | [Qoder model selector](https://docs.qoder.com/user-guide/chat/model-tier-selector) credit multiplier × Kimi-K3.1-Pro reference | 0.3× ~ 2.0× of 13/68/1.3 |
+
+Models that are still unknown (e.g. `codex-auto-review`, `gemini-4-neon`,
+`GPT-OSS 120B`) stay unpriced and show `—`.
+
+> Estimates are API-equivalent references, not subscription invoices:
+> Qoder bills by Credits and WorkBuddy by 积分, and Codex runs on a ChatGPT plan.
+
 ---
 
 ## Extending
