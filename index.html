@@ -253,42 +253,55 @@
   .span-4 { grid-column: span 4; }
   @media (max-width: 1000px) { .span-8,.span-7,.span-6,.span-5,.span-4 { grid-column: span 12; } }
 
-  .bars-scroll { overflow-x: auto; overflow-y: hidden; padding-top: 64px; margin-top: -64px; }
-  .bars { display: flex; align-items: flex-end; gap: 4px; height: 190px; padding: 0 2px; min-width: 100%; width: max-content; }
-  .bar-wrap { flex: 1 0 10px; width: 10px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; position: relative; cursor: pointer; }
+  .bars-scroll {
+    position: relative;
+    overflow-x: auto; overflow-y: hidden; padding-top: 64px; margin-top: -64px;
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  .bars-scroll::-webkit-scrollbar { height: 6px; }
+  .bars-scroll::-webkit-scrollbar-track { background: transparent; }
+  .bars-scroll::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+  .bars-inner { width: 100%; min-width: calc(var(--bar-cols, 1) * 2px); }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 190px; padding: 0; width: 100%; }
+  .bar-wrap { flex: 1 0 2px; width: auto; min-width: 2px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; position: relative; cursor: pointer; }
   .bar {
-    width: 100%; max-width: 34px; border-radius: 7px 7px 3px 3px;
+    width: 100%; border-radius: 2px 2px 0 0;
     background: linear-gradient(180deg, var(--c1), var(--c2));
-    height: 0; transition: height .9s cubic-bezier(.22,1,.36,1), filter .2s, transform .2s;
+    height: 0; transition: height .9s cubic-bezier(.22,1,.36,1), filter .2s;
     position: relative; box-shadow: 0 0 0 rgba(110,231,255,0);
     transform-origin: bottom; overflow: hidden;
   }
   .bar i { display: block; }
-  .bar-wrap:hover .bar { filter: brightness(1.25); box-shadow: 0 0 22px rgba(110,231,255,.4); transform: scaleX(1.08); }
-  .bar-wrap .tip {
-    position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 6px);
-    display: none;
+  .bar-wrap:hover .bar { filter: brightness(1.25); box-shadow: 0 0 18px rgba(110,231,255,.35); }
+  .bar-shared-tip {
+    display: none; position: absolute; top: 6px; left: 0; z-index: 6;
+    max-width: calc(100% - 16px); line-height: 1.55; white-space: normal;
     background: #0c1018; border: 1px solid var(--line-strong); border-radius: 10px;
-    padding: 7px 10px; font-size: 11.5px; white-space: nowrap; pointer-events: none;
-    opacity: 0; transition: opacity .18s, transform .18s; z-index: 5;
+    padding: 7px 10px; font-size: 11.5px; pointer-events: none;
     box-shadow: 0 10px 30px rgba(0,0,0,.6); color: #e8ecf4;
   }
-  body.light .bar-wrap .tip { background: #fff; color: #101828; }
-  .bar-wrap:hover .tip { display: block; opacity: 1; transform: translate(-50%, 0); }
-  .bar-wrap .x { font-size: 9.5px; color: var(--dim2); transform: rotate(-45deg); transform-origin: center; white-space: nowrap; margin-top: 2px; }
+  body.light .bar-shared-tip { background: #fff; color: #101828; }
+  .bar-shared-tip.show { display: block; }
+  .bar-axis { position: relative; height: 22px; margin-top: 6px; font-size: 10.5px; color: var(--dim2); }
+  .bar-axis-label { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+  .bar-axis-label.first { left: 0 !important; transform: none; }
+  .bar-axis-label.last { left: auto !important; right: 0; transform: none; }
   .bar-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--dim); }
   .bar-legend span { display: inline-flex; align-items: center; gap: 6px; }
 
   .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
   .donut { width: 168px; height: 168px; flex: 0 0 auto; position: relative; }
   .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .donut circle { fill: none; stroke-width: 17; stroke-linecap: round; transition: stroke-dasharray 1.1s cubic-bezier(.22,1,.36,1), opacity .2s; }
-  .donut .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
+  .donut circle { fill: none; stroke-width: 17; stroke-linecap: round; transition: stroke-dasharray 1.1s cubic-bezier(.22,1,.36,1), opacity .2s, stroke-width .18s; }
+  .donut circle.donut-seg { cursor: pointer; }
+  .donut circle.donut-seg:hover, .donut circle.donut-seg.hot { stroke-width: 21; filter: brightness(1.2); }
+  .bar-donut { padding-top: 4px; }
+  .donut .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; pointer-events: none; }
   .donut .center b { font-size: 19px; display: block; line-height: 1.1; }
   .donut .center span { font-size: 10.5px; color: var(--dim); line-height: 1.1; }
   .legend { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 9px; }
   .legend .row { display: flex; align-items: center; gap: 9px; font-size: 12.5px; padding: 4px 6px; border-radius: 8px; transition: background .18s; cursor: pointer; }
-  .legend .row:hover { background: var(--input-bg); }
+  .legend .row:hover, .legend .row.hot { background: var(--input-bg); }
   .legend .row .nm { flex: 1; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .legend .row .vl { color: var(--dim); font-variant-numeric: tabular-nums; }
 
@@ -333,11 +346,17 @@
   body:not(.light) .tag.workbuddy { color: #77e7f7; }
   body:not(.light) .tag.qoder { color: #ffab6b; }
 
-  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .card-head { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .chart-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .trend-wrap { overflow-x: auto; padding: 2px 0 4px; }
-  .trend-canvas { position: relative; min-width: 680px; }
-  .trend-svg { display: block; width: 100%; height: auto; }
+  .trend-shell { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .trend-wrap {
+    overflow-x: auto; padding: 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  .trend-wrap::-webkit-scrollbar { height: 6px; }
+  .trend-wrap::-webkit-scrollbar-track { background: transparent; }
+  .trend-wrap::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+  .trend-canvas { position: relative; width: 100%; height: 300px; }
+  .trend-svg { display: block; width: 100%; height: 100%; }
   .trend-svg .trend-grid { stroke: var(--line); stroke-width: 1; }
   .trend-svg .trend-axis { fill: var(--dim2); font-size: 10px; }
   .trend-svg .trend-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -355,24 +374,52 @@
   .trend-tip-row { display: flex; align-items: center; gap: 6px; }
   .trend-tip-row .nm { flex: 1; min-width: 0; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .trend-tip-row .val { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .trend-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--dim); }
-  .trend-legend .item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .trend-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--dim); }
+  .trend-legend .item {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .trend-legend .item:hover { color: var(--txt); }
+  .trend-legend .item.hidden { opacity: .35; text-decoration: line-through; }
   .trend-legend .item b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
   .trend-legend .item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
   .trend-empty { color: var(--dim2); font-size: 12px; padding: 28px 6px; text-align: center; }
+  .trend-model-picker .mp-panel { left: auto; right: 0; width: 360px; }
+  .trend-model-picker .custom { font-size: 9px; color: var(--c5); margin-left: 5px; }
+  .trend-mp-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .trend-mp-foot .btn { padding: 4px 8px; font-size: 11px; }
+  .trend-section { position: relative; z-index: 3; }
   .trend-section.chart-expanded {
-    position: fixed; inset: 0; z-index: 95; margin: 0; width: auto; max-width: none; height: auto;
-    display: flex; flex-direction: column; overflow: auto; background: var(--panel-solid);
-    border: 0; border-radius: 0; box-shadow: var(--shadow); padding: 22px 26px 20px;
+    position: fixed; inset: 0; z-index: 110; margin: 0; width: auto; max-width: none; height: auto;
+    display: flex; flex-direction: column; overflow: hidden; background: var(--panel-solid);
+    border: 0; border-radius: 0; box-shadow: var(--shadow); padding: 24px 32px;
+    opacity: 1; transform: none; transition: none;
   }
   .trend-section.chart-expanded:hover { transform: none; }
-  .trend-section.chart-expanded .trend-wrap { flex: 1; }
-  .trend-section.chart-expanded .trend-canvas { min-width: 900px; }
+  .trend-section.chart-expanded .trend-shell { max-width: 1680px; margin: 0 auto; height: 100%; gap: 16px; }
+  .trend-section.chart-expanded .card-head {
+    flex: 0 0 auto; position: sticky; top: 0; z-index: 4;
+    background: var(--panel-solid); padding-bottom: 6px;
+  }
+  .trend-section.chart-expanded .trend-chart-area { flex: 1 1 auto; min-height: 0; display: flex; }
+  .trend-section.chart-expanded .trend-wrap { flex: 1; min-height: 0; display: flex; }
+  .trend-section.chart-expanded .trend-canvas { flex: 1; height: auto; min-height: min(240px, 22vh); }
+  .trend-section.chart-expanded .trend-legend {
+    flex: 0 1 auto; max-height: 30vh; overflow-y: auto; padding-right: 4px;
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  .trend-section.chart-expanded .trend-legend::-webkit-scrollbar { width: 6px; }
+  .trend-section.chart-expanded .trend-legend::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
   body.trend-modal-open { overflow: hidden; }
+  /* .wrap is a stacking context; raise it only while the in-page fullscreen card is open.
+     drawer (90) / overlay (80) stay below, the expanded trend card (110) stays above. */
   body.trend-modal-open .wrap { z-index: 100; }
   @media (max-width: 720px) {
     .trend-section.chart-expanded { padding: 16px 12px; }
-    .trend-section.chart-expanded .trend-canvas { min-width: 680px; }
+  }
+  @media (max-width: 520px) {
+    .trend-wrap { overflow-x: auto; }
+    .trend-canvas { min-width: 520px; }
   }
   .mini-bar { height: 6px; border-radius: 4px; background: var(--input-bg); overflow: hidden; min-width: 60px; }
   .mini-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--c1), var(--c2)); transition: width 1s cubic-bezier(.22,1,.36,1); }
@@ -571,9 +618,12 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { data: null, tab: "overview", grain: "day", search: "", from: "", to: "", rangePreset: "all", trendMetric: "total", trendView: "models", trendFullscreen: false, barView: "trend", barSpan: "6m", heatEnd: "", tools: new Set(), models: new Set(), sources: new Set(), isDemo: false, allTools: [], allModels: [], allSources: [],
+const state = { data: null, tab: "overview", grain: "day", search: "", from: "", to: "", rangePreset: "all", trendMetric: "total", trendView: "models", trendFullscreen: false, trendModels: null, trendHidden: new Set(), trendPickerOpen: false, trendPickerQuery: "", trendPickerScroll: 0, barView: "trend", barSpan: "6m", heatEnd: "", tools: new Set(), models: new Set(), sources: new Set(), isDemo: false, allTools: [], allModels: [], allSources: [],
   sort: { models: { key: "total", dir: "desc" }, daily: { key: "date", dir: "desc" } } };
 let trendChartData = null;
+let trendPickerData = null;
+let trendResizeObserver = null;
+let barChartData = null;
 const COLORS = ["#6ee7ff", "#8b7bff", "#ff8f6b", "#5ee6a8", "#ffd166", "#ff6b9d", "#a78bfa", "#38bdf8", "#fb923c", "#34d399", "#f472b6", "#facc15"];
 const TOOL_COLORS = {
   DSH: "#6ee7ff", Antigravity: "#8b7bff", Codex: "#5ee6a8", "Trae CN": "#ff8f6b",
@@ -610,6 +660,20 @@ function fmtFull(n) { return (Number(n) || 0).toLocaleString("zh-CN"); }
 function fmtCredits(n) {
   return (Number(n) || 0).toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
+/* One-decimal shares that always add up to 100.0 (largest-remainder rounding). */
+function sharePercents(values) {
+  const nums = values.map(v => Math.max(0, Number(v) || 0));
+  const total = nums.reduce((a, b) => a + b, 0);
+  if (!(total > 0)) return nums.map(() => "0.0");
+  const scaled = nums.map(v => v / total * 1000);
+  const out = scaled.map(Math.floor);
+  let remain = 1000 - out.reduce((a, b) => a + b, 0);
+  const order = scaled
+    .map((v, i) => ({ i, frac: v - out[i] }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  for (let k = 0; k < remain; k++) out[order[k % order.length].i] += 1;
+  return out.map(v => (v / 10).toFixed(1));
+}
 function grainName(g = state.grain) {
   return g === "day" ? "日" : g === "week" ? "周" : g === "month" ? "月" : "年";
 }
@@ -636,14 +700,54 @@ function trendFormat(v, metric, full = false) {
   if (metric === "credits") return fmtCredits(v);
   return full ? fmtFull(v) : fmt(v);
 }
-function barRowsForSpan(rows) {
-  if (state.barView === "total") return rows;
-  const days = { "1m": 30, "3m": 90, "6m": 182 }[state.barSpan] || 182;
+function barSpanWindow(rows) {
   const dates = rows.map(r => r.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-  if (!dates.length) return rows;
+  if (!dates.length) return null;
   const end = dates[dates.length - 1];
-  const start = shiftYmd(end, -(days - 1));
-  return rows.filter(r => r.date >= start && r.date <= end);
+  const days = { "1m": 31, "3m": 92, "6m": 183 }[state.barSpan] || 183;
+  return { start: shiftYmd(end, -(days - 1)), end };
+}
+function barRowsForSpan(rows) {
+  if (state.barView === "share") return rows;
+  const win = barSpanWindow(rows);
+  if (!win) return [];
+  return rows.filter(r => r.date >= win.start && r.date <= win.end);
+}
+function continuousBarData(rows, win) {
+  if (!win) return [];
+  const agg = aggregate(rows);
+  const buckets = new Map();
+  const d = parseYmd(win.start), stop = parseYmd(win.end);
+  if (!d || !stop) return [];
+  while (d <= stop) {
+    const ymd = localYmd(d);
+    const key = grainKey(ymd);
+    if (!buckets.has(key)) {
+      let label = ymd.slice(5);
+      if (state.grain === "year") label = ymd.slice(0, 4);
+      else if (state.grain === "month") label = ymd.slice(0, 7);
+      buckets.set(key, { key, label, total: 0, calls: 0, costCNY: 0, costUSD: 0, est: 0 });
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  Object.entries(agg.byDate).forEach(([key, v]) => {
+    const item = buckets.get(key);
+    if (!item) return;
+    item.total = v.total;
+    item.calls = v.calls;
+    item.costCNY = v.costCNY;
+    item.costUSD = v.costUSD;
+    item.est = v.est;
+  });
+  return [...buckets.values()];
+}
+function stableSeriesColor(key) {
+  let h = 2166136261;
+  for (const ch of String(key || "")) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return `hsl(${(h >>> 0) % 360} 68% 62%)`;
 }
 function fmtMoney(n) {
   n = Number(n) || 0;
@@ -893,100 +997,225 @@ function renderActiveFilters() {
   el.innerHTML = parts.join("");
 }
 
-function bindTrendHover() {
+function drawTrendChart() {
   const d = trendChartData;
-  const svg = document.querySelector(".trend-svg");
+  const canvas = document.getElementById("trendCanvas");
+  if (!d || !canvas) return;
   const tip = document.getElementById("trendTooltip");
-  const cross = document.getElementById("trendCrosshair");
-  const dots = document.getElementById("trendHoverDots");
-  if (!d || !svg || !tip || !cross || !dots) return;
-  const xAt = i => d.keys.length === 1 ? d.L + d.plotW / 2 : d.L + (i / (d.keys.length - 1)) * d.plotW;
-  const yAt = v => d.T + d.plotH - (v / d.maxVal) * d.plotH;
+  if (tip) tip.classList.remove("show");
+  // Always draw in real CSS pixels. The SVG viewBox matches the canvas box
+  // exactly, so lines/labels are never scaled up or squashed by a fixed 1000x260 grid.
+  const W = Math.round(canvas.clientWidth);
+  const H = Math.round(canvas.clientHeight);
+  if (W < 80 || H < 80) return;
+  const narrow = W < 560;
+  const L = narrow ? 48 : 62, R = 16, T = 16, B = 34;
+  const plotW = Math.max(20, W - L - R);
+  const plotH = Math.max(20, H - T - B);
+  const maxVal = Math.max(1, ...d.series.flatMap(s => s.vals));
+  const xAt = i => d.keys.length === 1 ? L + plotW / 2 : L + (i / (d.keys.length - 1)) * plotW;
+  const yAt = v => T + plotH - (v / maxVal) * plotH;
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
+    const y = T + plotH - f * plotH;
+    const label = trendFormat(maxVal * f, d.metric);
+    return `<line class="trend-grid" x1="${L}" y1="${y}" x2="${W - R}" y2="${y}"></line>
+      <text class="trend-axis" x="${L - 8}" y="${y + 3}" text-anchor="end">${label}</text>`;
+  }).join("");
+  const labelIdx = new Set([0, d.keys.length - 1]);
+  const maxTicks = Math.max(2, Math.min(8, Math.floor(plotW / 105)));
+  if (d.keys.length > 2) {
+    for (let k = 1; k < maxTicks - 1; k++) labelIdx.add(Math.round(k * (d.keys.length - 1) / (maxTicks - 1)));
+  }
+  const xLabels = [...labelIdx].filter(i => i >= 0 && i < d.keys.length).sort((a, b) => a - b).map(i => {
+    const k = d.keys[i];
+    const label = k.length > 7 ? k.slice(2) : k;
+    return `<text class="trend-axis" x="${xAt(i)}" y="${H - 10}" text-anchor="middle">${esc(label)}</text>`;
+  }).join("");
+  const paths = d.series.map(s => {
+    const pts = s.vals.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+    const dots = d.keys.length <= 60
+      ? s.vals.map((v, i) => `<circle class="trend-dot" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.4" fill="${s.color}"></circle>`).join("")
+      : "";
+    return `<polyline class="trend-line" stroke="${s.color}" points="${pts}"></polyline>${dots}`;
+  }).join("");
+  const svg = `<svg id="trendSvg" class="trend-svg" viewBox="0 0 ${W} ${H}" role="img">
+    ${gridLines}
+    ${xLabels}
+    <line id="trendCrosshair" class="trend-crosshair" x1="0" y1="${T}" x2="0" y2="${T + plotH}" visibility="hidden"></line>
+    ${paths}
+    <g id="trendHoverDots"></g>
+  </svg>`;
+  const old = canvas.querySelector(".trend-svg");
+  if (old) old.remove();
+  canvas.insertAdjacentHTML("afterbegin", svg);
+  d.geom = { W, H, L, R, T, B, plotW, plotH, maxVal };
+}
+
+function bindTrendChart() {
+  if (trendResizeObserver) {
+    trendResizeObserver.disconnect();
+    trendResizeObserver = null;
+  }
+  const canvas = document.getElementById("trendCanvas");
+  const tip = document.getElementById("trendTooltip");
+  if (!canvas || !tip || !trendChartData) return;
+  drawTrendChart();
+  if (window.ResizeObserver) {
+    trendResizeObserver = new ResizeObserver(() => drawTrendChart());
+    trendResizeObserver.observe(canvas);
+  }
   const hide = () => {
     tip.classList.remove("show");
-    cross.setAttribute("visibility", "hidden");
-    dots.innerHTML = "";
+    const cross = document.getElementById("trendCrosshair");
+    const dots = document.getElementById("trendHoverDots");
+    if (cross) cross.setAttribute("visibility", "hidden");
+    if (dots) dots.innerHTML = "";
   };
   const show = e => {
-    const rect = svg.getBoundingClientRect();
+    const d = trendChartData;
+    const svg = document.getElementById("trendSvg");
+    if (!d || !d.geom || !svg) return;
+    const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
-    const vx = ((e.clientX - rect.left) / rect.width) * d.W;
-    let idx = d.keys.length === 1 ? 0 : Math.round(((vx - d.L) / d.plotW) * (d.keys.length - 1));
-    idx = Math.max(0, Math.min(d.keys.length - 1, idx));
-    const x = xAt(idx);
-    cross.setAttribute("x1", x.toFixed(1));
-    cross.setAttribute("x2", x.toFixed(1));
-    cross.setAttribute("visibility", "visible");
-    dots.innerHTML = d.series.map(s =>
-      `<circle class="trend-dot" cx="${x.toFixed(1)}" cy="${yAt(s.vals[idx]).toFixed(1)}" r="3.5" fill="${s.color}"></circle>`
-    ).join("");
-    const items = d.series.map(s => ({ name: s.name, val: s.vals[idx], color: s.color }))
+    const g = d.geom;
+    const vx = ((e.clientX - rect.left) / rect.width) * g.W;
+    const n = d.keys.length;
+    let idx = n === 1 ? 0 : Math.round(((vx - g.L) / g.plotW) * (n - 1));
+    idx = Math.max(0, Math.min(n - 1, idx));
+    const x = n === 1 ? g.L + g.plotW / 2 : g.L + (idx / (n - 1)) * g.plotW;
+    const yAt = v => g.T + g.plotH - (v / g.maxVal) * g.plotH;
+    const cross = document.getElementById("trendCrosshair");
+    const dots = document.getElementById("trendHoverDots");
+    if (cross) {
+      cross.setAttribute("x1", x.toFixed(1));
+      cross.setAttribute("x2", x.toFixed(1));
+      cross.setAttribute("visibility", "visible");
+    }
+    if (dots) {
+      dots.innerHTML = d.series.map(s =>
+        `<circle class="trend-dot" cx="${x.toFixed(1)}" cy="${yAt(s.vals[idx]).toFixed(1)}" r="3.6" fill="${s.color}"></circle>`
+      ).join("");
+    }
+    const items = d.series.map(s => ({ name: s.key === "__total__" ? "总量" : trendSeriesLabel(s), val: s.vals[idx], color: s.color }))
       .filter(it => it.val > 0)
       .sort((a, b) => b.val - a.val);
-    let rowsHtml = items.map(it => `<div class="trend-tip-row">
+    const rowsHtml = items.map(it => `<div class="trend-tip-row">
       <i class="dot" style="background:${it.color}"></i>
       <span class="nm">${esc(it.name)}</span>
       <span class="val">${trendFormat(it.val, d.metric, true)}</span>
     </div>`).join("");
-    if (d.view === "models") {
-      rowsHtml += `<div class="trend-tip-row" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line)">
-        <span class="nm">总计</span>
-        <span class="val">${trendFormat(d.totalVals[idx] || 0, d.metric, true)}</span>
-      </div>`;
-    }
-    tip.innerHTML = `<div class="trend-tip-title">${esc(d.keys[idx])}</div>${rowsHtml}`;
+    tip.innerHTML = `<div class="trend-tip-title">${esc(d.keys[idx])}</div>${rowsHtml || '<div class="trend-tip-row"><span class="nm">当前周期无数据</span></div>'}`;
     tip.classList.add("show");
-    const canvas = tip.parentElement;
-    const canvasRect = canvas.getBoundingClientRect();
-    const leftPx = ((x / d.W) * rect.width) + (rect.left - canvasRect.left);
     const tipW = tip.offsetWidth;
-    let left = leftPx + 12;
-    if (left + tipW > canvas.clientWidth - 4) left = leftPx - tipW - 12;
+    let left = x + 12;
+    if (left + tipW > g.W - 4) left = x - tipW - 12;
     if (left < 4) left = 4;
     tip.style.left = left + "px";
     tip.style.top = "8px";
   };
-  svg.addEventListener("pointermove", show);
-  svg.addEventListener("pointerdown", show);
-  svg.addEventListener("pointerleave", hide);
+  canvas.onpointermove = show;
+  canvas.onpointerdown = show;
+  canvas.onpointerleave = hide;
 }
 
-function openTrendFullscreen() {
-  state.trendFullscreen = true;
-  document.body.classList.add("trend-modal-open");
-  renderTab();
+function placeTrendPicker() {
+  const btn = document.getElementById("trendModelBtn");
+  const panel = document.getElementById("trendMpPanel");
+  const host = btn && btn.closest(".trend-model-picker");
+  if (!btn || !panel || !host || !panel.classList.contains("show")) return;
+  const hr = host.getBoundingClientRect();
+  const width = Math.min(360, Math.max(160, window.innerWidth - 24));
+  panel.style.width = width + "px";
+  const right = Math.min(hr.right, window.innerWidth - 12);
+  const left = Math.max(12, right - width);
+  panel.style.left = (left - hr.left) + "px";
+  panel.style.right = "auto";
+  const pr = panel.getBoundingClientRect();
+  panel.style.maxHeight = Math.max(180, Math.min(420, window.innerHeight - pr.top - 12)) + "px";
 }
 
-function closeTrendFullscreen(rerender = true) {
-  state.trendFullscreen = false;
-  document.body.classList.remove("trend-modal-open");
-  if (rerender) renderTab();
-}
-
-function renderTab() {
-  const v = $("#view");
-  const rows = filteredRows();
-  const agg = aggregate(rows);
-  if (state.tab === "overview") v.innerHTML = viewOverview(rows, agg);
-  else if (state.tab === "models") v.innerHTML = viewModels(agg);
-  else if (state.tab === "projects") v.innerHTML = viewProjects(agg);
-  else v.innerHTML = viewDaily(rows);
-
-  requestAnimationFrame(() => {
-    $$(".bar").forEach(b => { const h = b.dataset.h || 0; b.style.height = h + "%"; });
-    $$(".mini-bar i").forEach(b => { b.style.width = b.dataset.w + "%"; });
-    $$(".reveal").forEach((el, i) => setTimeout(() => el.classList.add("in"), i * 45));
+function bindTrendPicker() {
+  const btn = document.getElementById("trendModelBtn");
+  const panel = document.getElementById("trendMpPanel");
+  if (!btn || !panel) return;
+  placeTrendPicker();
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    state.trendPickerOpen = !state.trendPickerOpen;
+    panel.classList.toggle("show", state.trendPickerOpen);
+    if (state.trendPickerOpen) {
+      placeTrendPicker();
+      const input = document.getElementById("trendMpSearch");
+      if (input) input.focus();
+    }
   });
+  const search = document.getElementById("trendMpSearch");
+  if (search) search.addEventListener("input", e => {
+    state.trendPickerQuery = e.target.value;
+    state.trendPickerScroll = 0;
+    renderTrendPickerList();
+  });
+  const list = document.getElementById("trendMpList");
+  if (list) {
+    list.scrollTop = state.trendPickerScroll || 0;
+    list.addEventListener("scroll", () => { state.trendPickerScroll = list.scrollTop; }, { passive: true });
+    list.addEventListener("change", e => {
+      const cb = e.target.closest("[data-trend-pick]");
+      if (!cb) return;
+      const selected = new Set(trendPickerData ? trendPickerData.selectedSet : []);
+      const key = cb.dataset.trendPick;
+      if (cb.checked) selected.add(key); else selected.delete(key);
+      state.trendModels = selected;
+      state.trendPickerOpen = true;
+      state.trendPickerScroll = list.scrollTop;
+      renderTab();
+    });
+  }
+  const all = document.getElementById("trendMpAll");
+  if (all) all.addEventListener("click", () => {
+    const q = (state.trendPickerQuery || "").trim().toLowerCase();
+    const models = ((trendPickerData && trendPickerData.models) || []).filter(m =>
+      !q || String(m.model || "").toLowerCase().includes(q) ||
+      String(m.tool || "").toLowerCase().includes(q) ||
+      String(TOOL_LABELS[m.tool] || "").toLowerCase().includes(q)
+    );
+    const selected = new Set(trendPickerData ? trendPickerData.selectedSet : []);
+    models.forEach(m => selected.add(m.key));
+    state.trendModels = selected;
+    state.trendHidden.clear();
+    state.trendPickerOpen = true;
+    renderTab();
+  });
+  const clear = document.getElementById("trendMpClear");
+  if (clear) clear.addEventListener("click", () => {
+    state.trendModels = new Set();
+    state.trendHidden.clear();
+    state.trendPickerOpen = true;
+    state.trendPickerScroll = 0;
+    renderTab();
+  });
+  const top = document.getElementById("trendMpTop");
+  if (top) top.addEventListener("click", () => {
+    state.trendModels = null;
+    state.trendHidden.clear();
+    state.trendPickerOpen = true;
+    state.trendPickerScroll = 0;
+    renderTab();
+  });
+}
 
-  $$("[data-ws]").forEach(el => el.addEventListener("click", () => openWorkspace(el.dataset.ws)));
-  $$("[data-tool]").forEach(el => el.addEventListener("click", () => openTool(el.dataset.tool)));
-  $$("[data-model]").forEach(el => el.addEventListener("click", () => openModel(el.dataset.model)));
+function bindOverviewInteractions() {
   $$("#trendMetricSeg [data-trend-metric]").forEach(el => el.addEventListener("click", () => {
     state.trendMetric = el.dataset.trendMetric;
     renderTab();
   }));
   $$("#trendViewSeg [data-trend-view]").forEach(el => el.addEventListener("click", () => {
     state.trendView = el.dataset.trendView;
+    renderTab();
+  }));
+  $$("[data-trend-legend]").forEach(el => el.addEventListener("click", () => {
+    const key = el.dataset.trendLegend;
+    if (state.trendHidden.has(key)) state.trendHidden.delete(key); else state.trendHidden.add(key);
     renderTab();
   }));
   $$("#barViewSeg [data-bar-view]").forEach(el => el.addEventListener("click", () => {
@@ -1001,7 +1230,139 @@ function renderTab() {
     if (state.trendFullscreen) closeTrendFullscreen();
     else openTrendFullscreen();
   }));
-  bindTrendHover();
+  bindDonutHover();
+  bindTrendPicker();
+  bindTrendChart();
+}
+
+function renderBarAxis() {
+  const axis = document.querySelector("[data-bar-axis]");
+  if (!axis) return;
+  if (!barChartData || !barChartData.labels.length) {
+    axis.innerHTML = "";
+    return;
+  }
+  const labels = barChartData.labels;
+  const n = labels.length;
+  const width = axis.clientWidth;
+  if (!width) return;
+  const maxLabels = Math.max(2, Math.floor(width / 80));
+  const picked = new Set([0, n - 1]);
+  for (let k = 1; k < maxLabels - 1; k++) {
+    const idx = Math.round(k * (n - 1) / (maxLabels - 1));
+    let ok = true;
+    for (const p of picked) {
+      if (Math.abs(p - idx) * width / n < 70) { ok = false; break; }
+    }
+    if (ok) picked.add(idx);
+  }
+  axis.innerHTML = [...picked].filter(i => i >= 0 && i < n).sort((a, b) => a - b).map(idx => {
+    const pct = n === 1 ? 50 : (idx + 0.5) / n * 100;
+    let cls = "";
+    if (n > 1 && idx === 0) cls = " first";
+    else if (n > 1 && idx === n - 1) cls = " last";
+    return `<span class="bar-axis-label${cls}" style="left:${pct}%">${esc(labels[idx])}</span>`;
+  }).join("");
+}
+
+function bindBarHover() {
+  const scroller = document.querySelector(".bars-scroll");
+  const tip = document.getElementById("barSharedTip");
+  if (!scroller || !tip) return;
+  let active = null;
+  const hide = () => { tip.classList.remove("show"); active = null; };
+  const show = wrap => {
+    const tpl = wrap.querySelector(".bar-tip-tpl");
+    if (!tpl) return;
+    active = wrap;
+    tip.innerHTML = tpl.innerHTML;
+    tip.classList.add("show");
+    const scRect = scroller.getBoundingClientRect();
+    const barRect = wrap.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    let left = barRect.left + barRect.width / 2 - scRect.left + scroller.scrollLeft - w / 2;
+    const min = scroller.scrollLeft + 4;
+    const max = scroller.scrollLeft + scroller.clientWidth - w - 4;
+    left = max >= min ? Math.min(Math.max(left, min), max) : min;
+    tip.style.left = left + "px";
+    tip.style.top = "6px";
+  };
+  scroller.addEventListener("mouseover", e => {
+    const wrap = e.target.closest ? e.target.closest(".bar-wrap") : null;
+    if (!wrap || wrap === active || !scroller.contains(wrap)) return;
+    show(wrap);
+  });
+  scroller.addEventListener("mouseout", e => {
+    const wrap = e.target.closest ? e.target.closest(".bar-wrap") : null;
+    if (wrap && !wrap.contains(e.relatedTarget)) hide();
+  });
+  scroller.addEventListener("mouseleave", hide);
+  scroller.addEventListener("scroll", hide, { passive: true });
+}
+
+function bindDonutHover() {
+  const wrap = document.querySelector(".bar-donut");
+  if (!wrap) return;
+  const clear = () => $$(".hot", wrap).forEach(el => el.classList.remove("hot"));
+  const mark = (tool, on) => {
+    if (!tool) return;
+    $$("[data-tool]", wrap).forEach(el => {
+      if (el.dataset.tool === tool) el.classList.toggle("hot", on);
+    });
+  };
+  wrap.addEventListener("mouseover", e => {
+    const el = e.target.closest ? e.target.closest(".donut-seg, .legend .row") : null;
+    if (!el || !wrap.contains(el)) return;
+    mark(el.dataset.tool, true);
+  });
+  wrap.addEventListener("mouseout", e => {
+    const el = e.target.closest ? e.target.closest(".donut-seg, .legend .row") : null;
+    if (el && !el.contains(e.relatedTarget)) mark(el.dataset.tool, false);
+  });
+  wrap.addEventListener("mouseleave", clear);
+}
+
+function openTrendFullscreen() {
+  state.trendFullscreen = true;
+  state.trendPickerOpen = false;
+  document.body.classList.add("trend-modal-open");
+  renderTab();
+}
+
+function closeTrendFullscreen(rerender = true) {
+  state.trendFullscreen = false;
+  state.trendPickerOpen = false;
+  document.body.classList.remove("trend-modal-open");
+  if (rerender) renderTab();
+}
+
+function renderTab() {
+  const v = $("#view");
+  const rows = filteredRows();
+  const agg = aggregate(rows);
+  if (state.tab === "overview") v.innerHTML = viewOverview(rows, agg);
+  else if (state.tab === "models") v.innerHTML = viewModels(agg);
+  else if (state.tab === "projects") v.innerHTML = viewProjects(agg);
+  else v.innerHTML = viewDaily(rows);
+
+  if (state.tab === "overview") {
+    renderBarAxis();
+    bindBarHover();
+  } else if (trendResizeObserver) {
+    trendResizeObserver.disconnect();
+    trendResizeObserver = null;
+  }
+
+  requestAnimationFrame(() => {
+    $$(".bar").forEach(b => { const h = b.dataset.h || 0; b.style.height = h + "%"; });
+    $$(".mini-bar i").forEach(b => { b.style.width = b.dataset.w + "%"; });
+    $$(".reveal").forEach((el, i) => setTimeout(() => el.classList.add("in"), i * 45));
+  });
+
+  $$("[data-ws]").forEach(el => el.addEventListener("click", () => openWorkspace(el.dataset.ws)));
+  $$("[data-tool]").forEach(el => el.addEventListener("click", () => openTool(el.dataset.tool)));
+  $$("[data-model]").forEach(el => el.addEventListener("click", () => openModel(el.dataset.model)));
+  if (state.tab === "overview") bindOverviewInteractions();
 }
 
 /* ---------- overview ---------- */
@@ -1011,56 +1372,49 @@ function viewOverview(rows, agg) {
 
   // The token bar chart is intentionally capped to a readable span (max 6 months),
   // while the global filters and all other cards still see the full selection.
-  const barRows = barRowsForSpan(rows);
-  const barAgg = aggregate(barRows);
-  const barByDate = Object.entries(barAgg.byDate).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => a.key < b.key ? -1 : 1);
-  const barByTool = Object.entries(barAgg.byTool).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
-  const barTotals = barRows.reduce((a, r) => ({
-    total: a.total + (r.total || 0), calls: a.calls + (r.calls || 0), costCNY: a.costCNY + (r.costCNY || 0),
-  }), { total: 0, calls: 0, costCNY: 0 });
-  const barData = state.barView === "total" ? [{ key: "总量", ...barTotals }] : barByDate;
+  const barRows = state.barView === "share" ? [] : barRowsForSpan(rows);
+  const barWin = state.barView === "share" ? null : barSpanWindow(rows);
+  const barData = state.barView === "share" ? [] : continuousBarData(barRows, barWin);
+  const barAgg = state.barView === "share" ? null : aggregate(barRows);
+  const barByTool = barAgg ? Object.entries(barAgg.byTool).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => b.total - a.total) : [];
+  const barActive = barData.filter(x => x.total > 0).length;
   const maxDate = Math.max(1, ...barData.map(x => x.total));
+  barChartData = state.barView === "share" ? null : { labels: barData.map(x => x.label), count: barData.length };
 
   const dayTool = {};
   barRows.forEach(r => {
-    const k = state.barView === "total" ? "总量" : grainKey(r.date);
+    const k = grainKey(r.date);
     dayTool[k] = dayTool[k] || {};
     dayTool[k][r.tool] = (dayTool[k][r.tool] || 0) + r.total;
   });
   const toolOrder = barByTool.map(x => x.key);
-  const labelStep = Math.max(1, Math.ceil(barData.length / 30));
-  const showBarLabels = state.barView !== "total" && barData.length > 1;
-  const barXLabel = key => {
-    if (state.grain === "year") return key;
-    if (key.length > 7) return key.slice(5);
-    return key.slice(2);
-  };
-
-  const barsHtml = barData.map((x, i) => {
-    const h = Math.max(2, (x.total / maxDate) * 100);
-    const parts = toolOrder.filter(t => (dayTool[x.key] || {})[t]).map(t =>
+  const barsHtml = barData.map(x => {
+    const h = x.total > 0 ? Math.max(1.5, (x.total / maxDate) * 100) : 0;
+    const toolsHere = toolOrder.filter(t => (dayTool[x.key] || {})[t]);
+    const parts = toolsHere.map(t =>
       `<i style="display:block;height:${((dayTool[x.key][t] || 0) / x.total) * 100}%;background:${toolColor(t)}"></i>`
     ).join("");
     return `<div class="bar-wrap">
-      <div class="tip"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${Number(x.calls || 0).toLocaleString()} 次调用${x.costCNY ? `<br>${money(x)}` : ""}<br>${toolOrder.filter(t => dayTool[x.key] && dayTool[x.key][t]).map(t => `${esc(TOOL_LABELS[t] || t)} ${fmt(dayTool[x.key][t])}`).join("<br>")}</div>
+      <template class="bar-tip-tpl"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${Number(x.calls || 0).toLocaleString()} 次调用${x.costCNY ? `<br>${money(x)}` : ""}${toolsHere.length ? `<br>${toolsHere.map(t => `${esc(TOOL_LABELS[t] || t)} ${fmt(dayTool[x.key][t])}`).join("<br>")}` : ""}</template>
       <div class="bar" data-h="${h}">${parts}</div>
-      <div class="x">${showBarLabels && i % labelStep === 0 ? esc(barXLabel(x.key)) : ""}</div>
     </div>`;
   }).join("");
 
-  const total = byTool.reduce((a, x) => a + x.total, 0) || 1;
-  const totalTokens = total;
+  const totalTokens = byTool.reduce((a, x) => a + x.total, 0);
+  const total = totalTokens || 1;
+  const toolShares = sharePercents(byTool.map(x => x.total));
   let offset = 0; const R = 70, C = 2 * Math.PI * R;
   const donutHtml = byTool.map((x, i) => {
     const len = (x.total / total) * C;
-    const el = `<circle r="${R}" cx="84" cy="84" stroke="${toolColor(x.key)}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}" />`;
+    const pct = toolShares[i] || "0.0";
+    const el = `<circle r="${R}" cx="84" cy="84" class="donut-seg" data-tool="${esc(x.key)}" stroke="${toolColor(x.key)}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}"><title>${esc(TOOL_LABELS[x.key] || x.key)} · ${fmt(x.total)} token · ${pct}%</title></circle>`;
     offset += len;
     return el;
   }).join("");
   const legendHtml = byTool.map((x, i) => `
     <div class="row" data-tool="${esc(x.key)}"><i class="dot" style="background:${toolColor(x.key)}"></i>
       <span class="nm">${esc(TOOL_LABELS[x.key] || x.key)}</span>
-      <span class="vl">${fmt(x.total)} · ${(x.total / total * 100).toFixed(1)}%</span></div>`).join("");
+      <span class="vl">${fmt(x.total)} · ${toolShares[i] || "0.0"}%</span></div>`).join("");
 
   const topModels = byModel.slice(0, 8);
   const maxModel = Math.max(1, ...topModels.map(x => x.total));
@@ -1087,15 +1441,16 @@ function viewOverview(rows, agg) {
 
   const grainTitle = { day: "每日", week: "每周", month: "每月", year: "每年" }[state.grain] || "每日";
   const grainUnit = { day: "天", week: "周", month: "月", year: "年" }[state.grain] || "天";
+  const grainQty = state.grain === "month" ? "个月" : grainUnit;
   const spanText = { "1m": "近 1 个月", "3m": "近 3 个月", "6m": "近半年" }[state.barSpan] || "近半年";
-  const barTitle = state.barView === "total" ? "总量 Token 用量" : `${grainTitle} Token 用量`;
-  const barHint = state.barView === "total"
-    ? "当前筛选总量 · 按工具堆叠 · 已隐藏日期"
-    : `${spanText}（与当前筛选取交集）· 按${grainName()}聚合 · 共 ${barData.length} ${grainUnit}`;
+  const barTitle = state.barView === "share" ? "工具占比" : `${grainTitle} Token 用量`;
+  const barHint = state.barView === "share"
+    ? "总 Token 分布 · 点击扇区或图例查看详情"
+    : (barData.length ? `${spanText} · 共 ${barData.length} ${grainQty}，其中 ${barActive} ${grainQty}有记录（与当前筛选取交集）` : "当前筛选无日期数据");
   const barViewControls = `<div class="chart-controls">
     <div class="seg" id="barViewSeg">
       <button data-bar-view="trend" class="${state.barView === "trend" ? "on" : ""}">趋势</button>
-      <button data-bar-view="total" class="${state.barView === "total" ? "on" : ""}">总量</button>
+      <button data-bar-view="share" class="${state.barView === "share" ? "on" : ""}">占比</button>
     </div>
     ${state.barView === "trend" ? `<div class="seg" id="barSpanSeg">
       <button data-bar-span="1m" class="${state.barSpan === "1m" ? "on" : ""}">1月</button>
@@ -1111,20 +1466,8 @@ function viewOverview(rows, agg) {
           <div><h2>${barTitle}</h2><div class="hint">${barHint}</div></div>
           ${barViewControls}
         </div>
-        <div class="bars-scroll"><div class="bars">${barsHtml}</div></div>
-        <div class="bar-legend">
-          ${barByTool.map((x, i) => `<span><i class="dot" style="background:${toolColor(x.key)}"></i>${esc(TOOL_LABELS[x.key] || x.key)} ${fmt(x.total)}</span>`).join("")}
-        </div>
-      </section>
-
-      ${heatmapHtml(rows)}
-
-      ${modelTrendHtml(rows)}
-
-      <section class="card span-5 reveal">
-        <h2>工具占比</h2>
-        <div class="hint">总 Token 分布 · 点击查看详情</div>
-        <div class="donut-wrap">
+        ${state.barView === "share" ? `
+        <div class="donut-wrap bar-donut">
           <div class="donut">
             <svg viewBox="0 0 168 168">
               <circle r="${R}" cx="84" cy="84" stroke="var(--input-bg)" stroke-dasharray="${C} 0" />
@@ -1133,10 +1476,24 @@ function viewOverview(rows, agg) {
             <div class="center"><b>${fmt(totalTokens)}</b><span>总 Token</span></div>
           </div>
           <div class="legend">${legendHtml}</div>
+        </div>` : (barData.length ? `
+        <div class="bars-scroll">
+          <div class="bars-inner" style="--bar-cols:${barData.length}">
+            <div class="bars">${barsHtml}</div>
+            <div class="bar-axis" data-bar-axis></div>
+          </div>
+          <div class="bar-shared-tip" id="barSharedTip"></div>
         </div>
+        <div class="bar-legend">
+          ${barByTool.map(x => `<span><i class="dot" style="background:${toolColor(x.key)}"></i>${esc(TOOL_LABELS[x.key] || x.key)} ${fmt(x.total)}</span>`).join("")}
+        </div>` : `<div class="trend-empty">当前筛选无日期数据</div>`)}
       </section>
 
-      <section class="card span-7 reveal">
+      ${heatmapHtml(rows)}
+
+      ${modelTrendHtml(rows)}
+
+      <section class="card span-12 reveal">
         <h2>最常用模型 Top 8</h2>
         <div class="hint">按总 Token 排序 · 点击查看详情</div>
         <table class="table">
@@ -1416,6 +1773,13 @@ $("#modelBtn").addEventListener("click", e => {
 });
 $("#mpPanel").addEventListener("click", e => e.stopPropagation());
 document.addEventListener("click", () => $("#mpPanel").classList.remove("show"));
+document.addEventListener("click", e => {
+  if (!state.trendPickerOpen) return;
+  if (e.target && e.target.closest && e.target.closest(".trend-model-picker")) return;
+  state.trendPickerOpen = false;
+  const panel = document.getElementById("trendMpPanel");
+  if (panel) panel.classList.remove("show");
+});
 $("#mpSearch").addEventListener("input", () => renderModelPicker());
 $("#mpList").addEventListener("change", e => {
   const cb = e.target.closest("[data-mp-model]");
@@ -1606,11 +1970,78 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- model usage / cost / 积分 trend ---------- */
+function trendSeriesLabel(s) {
+  return `${TOOL_LABELS[s.tool] || s.tool || "?"} · ${s.model || "unknown"}`;
+}
+
+function trendPickerListHtml() {
+  if (!trendPickerData) return `<div style="padding:16px;text-align:center;color:var(--dim2);font-size:12px">没有可选模型</div>`;
+  const q = (state.trendPickerQuery || "").trim().toLowerCase();
+  const items = trendPickerData.models.filter(m =>
+    !q || String(m.model).toLowerCase().includes(q) || String(m.tool).toLowerCase().includes(q) ||
+    String(TOOL_LABELS[m.tool] || "").toLowerCase().includes(q)
+  );
+  if (!items.length) return `<div style="padding:16px;text-align:center;color:var(--dim2);font-size:12px">没有匹配的模型</div>`;
+  return items.map(m => {
+    const label = trendSeriesLabel(m);
+    return `<label class="mp-item" title="${esc(label)}">
+      <input type="checkbox" data-trend-pick="${esc(m.key)}" ${trendPickerData.selectedSet.has(m.key) ? "checked" : ""}>
+      <span class="dot" style="background:${toolColor(m.tool)}" title="工具：${esc(TOOL_LABELS[m.tool] || m.tool)}"></span>
+      <span class="mnm">${esc(label)}</span>
+      <span class="mtok">${trendFormat(m.total, trendPickerData.metric, false)}</span>
+    </label>`;
+  }).join("");
+}
+
+function renderTrendPickerList() {
+  const list = document.getElementById("trendMpList");
+  if (!list) return;
+  list.innerHTML = trendPickerListHtml();
+  list.scrollTop = state.trendPickerScroll || 0;
+}
+
 function modelTrendHtml(rows) {
   const creditsAvailable = rows.some(r => (r.credits || 0) > 0);
   const metric = state.trendMetric === "cost" ? "cost" : (state.trendMetric === "credits" && creditsAvailable ? "credits" : "total");
   const metricName = metric === "cost" ? "费用" : metric === "credits" ? "积分" : "Token";
+  const metricUnit = metric === "cost" ? "CNY" : metricName;
   const view = state.trendView === "total" ? "total" : "models";
+
+  const valuedRows = rows.filter(r => trendValue(r, metric) > 0);
+  const keys = [...new Set(valuedRows.map(r => grainKey(r.date)).filter(k => k && k !== "?"))].sort();
+  const keyIndex = new Map(keys.map((k, i) => [k, i]));
+  const totalVals = new Array(keys.length).fill(0);
+  const modelMap = new Map();
+  rows.forEach(r => {
+    const val = trendValue(r, metric);
+    const key = (r.tool || "") + "\u0001" + (r.model || "unknown");
+    const idx = keyIndex.get(grainKey(r.date));
+    if (idx !== undefined && val > 0) totalVals[idx] += val;
+    let cur = modelMap.get(key);
+    if (!cur) {
+      cur = { key, tool: r.tool || "", model: r.model || "unknown", total: 0, vals: new Array(keys.length).fill(0) };
+      modelMap.set(key, cur);
+    }
+    cur.total += val;
+    if (idx !== undefined) cur.vals[idx] += val;
+  });
+  const allModels = [...modelMap.values()].sort((a, b) => b.total - a.total);
+  const defaultKeys = allModels.slice(0, 8).map(m => m.key);
+  const selectedSet = state.trendModels === null
+    ? new Set(defaultKeys)
+    : new Set([...state.trendModels].filter(k => modelMap.has(k)));
+  const selectedSeries = allModels
+    .filter(m => selectedSet.has(m.key))
+    .map(m => ({ ...m, color: stableSeriesColor(m.key) }));
+  const visibleSeries = selectedSeries.filter(s => !state.trendHidden.has(s.key));
+  const totalSeries = {
+    key: "__total__", tool: "", model: "总量", total: totalVals.reduce((a, b) => a + b, 0),
+    vals: totalVals, color: stableSeriesColor("__total__"),
+  };
+  const chartSeries = view === "total" ? [totalSeries] : visibleSeries;
+  trendPickerData = { models: allModels, selectedSet: new Set(selectedSeries.map(s => s.key)), metric };
+  trendChartData = null;
+
   const metricToggle = `<div class="seg" id="trendMetricSeg">
       <button data-trend-metric="total" class="${metric === "total" ? "on" : ""}">Token</button>
       <button data-trend-metric="cost" class="${metric === "cost" ? "on" : ""}">费用</button>
@@ -1620,89 +2051,72 @@ function modelTrendHtml(rows) {
       <button data-trend-view="models" class="${view === "models" ? "on" : ""}">分模型</button>
       <button data-trend-view="total" class="${view === "total" ? "on" : ""}">总量</button>
     </div>`;
+  const modelPicker = view === "models" ? `<div class="model-picker trend-model-picker">
+      <button class="btn sm" id="trendModelBtn" title="${state.trendModels ? "自定义模型集合" : "默认 Top 8"}">
+        模型 (${selectedSeries.length})${state.trendModels ? `<span class="custom">自定义</span>` : ""}
+      </button>
+      <div class="mp-panel${state.trendPickerOpen ? " show" : ""}" id="trendMpPanel">
+        <div class="mp-head">
+          <input type="text" id="trendMpSearch" placeholder="搜索工具或模型…" value="${esc(state.trendPickerQuery)}">
+        </div>
+        <div class="mp-list" id="trendMpList">${trendPickerListHtml()}</div>
+        <div class="mp-foot trend-mp-foot">
+          <button class="btn sm" id="trendMpAll">全选</button>
+          <button class="btn sm" id="trendMpClear">清空</button>
+          <button class="btn sm" id="trendMpTop">恢复 Top 8</button>
+        </div>
+      </div>
+    </div>` : "";
   const fullscreenBtn = `<button class="btn sm" data-trend-fullscreen>${state.trendFullscreen ? "退出全屏" : "全屏"}</button>`;
-  const controls = `<div class="chart-controls">${metricToggle}${viewToggle}${fullscreenBtn}</div>`;
+  const controls = `<div class="chart-controls">${metricToggle}${viewToggle}${modelPicker}${fullscreenBtn}</div>`;
 
-  const valuedRows = rows.filter(r => trendValue(r, metric) > 0);
-  const keys = [...new Set(valuedRows.map(r => grainKey(r.date)).filter(k => k && k !== "?"))].sort();
-  const keyIndex = new Map(keys.map((k, i) => [k, i]));
-  const byModel = new Map();
-  const totalVals = new Array(keys.length).fill(0);
-  valuedRows.forEach(r => {
-    const val = trendValue(r, metric);
-    const idx = keyIndex.get(grainKey(r.date));
-    if (idx === undefined) return;
-    totalVals[idx] += val;
-    const name = r.model || "unknown";
-    const cur = byModel.get(name) || { name, total: 0, vals: new Array(keys.length).fill(0) };
-    cur.total += val;
-    cur.vals[idx] += val;
-    byModel.set(name, cur);
-  });
-  const top = [...byModel.values()].sort((a, b) => b.total - a.total).slice(0, 8);
-  const series = view === "total"
-    ? [{ name: "总量", color: COLORS[0], total: totalVals.reduce((a, b) => a + b, 0), vals: totalVals }]
-    : top.map((m, i) => ({ ...m, color: COLORS[i % COLORS.length] }));
   const title = view === "total"
     ? (metric === "cost" ? "总计费用趋势" : metric === "credits" ? "积分总览趋势" : "Token 总览趋势")
     : (metric === "cost" ? "模型费用趋势" : metric === "credits" ? "模型积分使用趋势" : "模型 Token 消耗趋势");
-  const metricUnit = metric === "cost" ? "CNY" : metricName;
-  const hint = `按${grainName()}聚合 · ${view === "total" ? "全部模型汇总" : "Top 8 模型"} · 共 ${keys.length} 个周期 · 单位 ${metricUnit}`;
+  const countNote = view === "total"
+    ? "全部模型汇总"
+    : `已选 ${selectedSeries.length} 个模型${state.trendModels ? " · 自定义" : ""}`;
+  const hint = `按${grainName()}聚合 · ${countNote} · 共 ${keys.length} 个周期 · 单位 ${metricUnit}`;
+  const sectionClass = `card span-12 reveal trend-section${state.trendFullscreen ? " chart-expanded" : ""}`;
 
-  trendChartData = null;
-  if (!keys.length || !series.length) {
-    return `<section class="card span-12 reveal trend-section${state.trendFullscreen ? " chart-expanded" : ""}">
-      <div class="card-head"><div><h2>${title}</h2><div class="hint">${hint}</div></div>${controls}</div>
-      <div class="trend-empty">当前筛选下没有可展示的${metricName}数据</div>
+  if (!keys.length || (view === "models" && !selectedSeries.length)) {
+    return `<section class="${sectionClass}">
+      <div class="trend-shell">
+        <div class="card-head"><div><h2>${title}</h2><div class="hint">${hint}</div></div>${controls}</div>
+        <div class="trend-empty">${view === "models" && !selectedSeries.length ? "当前未选择模型，请点击「模型」选择" : `当前筛选下没有可展示的${metricName}数据`}</div>
+      </div>
     </section>`;
   }
 
-  const W = 1000, H = 260, L = 62, R = 18, T = 18, B = 38;
-  const plotW = W - L - R, plotH = H - T - B;
-  const maxVal = Math.max(1, ...series.flatMap(s => s.vals));
-  const xAt = i => keys.length === 1 ? L + plotW / 2 : L + (i / (keys.length - 1)) * plotW;
-  const yAt = v => T + plotH - (v / maxVal) * plotH;
-  const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
-    const y = T + plotH - f * plotH;
-    const label = trendFormat(maxVal * f, metric);
-    return `<line class="trend-grid" x1="${L}" y1="${y}" x2="${W - R}" y2="${y}"></line>
-      <text class="trend-axis" x="${L - 8}" y="${y + 3}" text-anchor="end">${label}</text>`;
+  trendChartData = { keys, series: chartSeries, metric, view };
+  const legendSeries = view === "total" ? [totalSeries] : selectedSeries;
+  const legend = legendSeries.map(s => {
+    const label = view === "total" ? "总量" : trendSeriesLabel(s);
+    const value = trendFormat(s.total, metric, false);
+    if (view === "total") {
+      return `<span class="item"><i class="dot" style="background:${s.color}"></i><span title="${esc(label)}">${esc(label)}</span><b>${value}</b></span>`;
+    }
+    const hidden = state.trendHidden.has(s.key);
+    return `<button type="button" class="item${hidden ? " hidden" : ""}" data-trend-legend="${esc(s.key)}" title="点击临时隐藏/显示">
+      <i class="dot" style="background:${s.color}"></i><span title="${esc(label)}">${esc(label)}</span><b>${value}</b>
+    </button>`;
   }).join("");
-  const xStep = Math.max(1, Math.ceil(keys.length / 8));
-  const xLabels = keys.map((k, i) => {
-    if (i % xStep !== 0 && i !== keys.length - 1) return "";
-    const label = k.length > 7 ? k.slice(2) : k;
-    return `<text class="trend-axis" x="${xAt(i)}" y="${H - 12}" text-anchor="middle">${esc(label)}</text>`;
-  }).join("");
-  const paths = series.map(s => {
-    const pts = s.vals.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
-    const dots = keys.length <= 80
-      ? s.vals.map((v, i) => `<circle class="trend-dot" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.5" fill="${s.color}"></circle>`).join("")
-      : "";
-    return `<polyline class="trend-line" stroke="${s.color}" points="${pts}"></polyline>${dots}`;
-  }).join("");
-  const legend = series.map(s => `<span class="item"><i class="dot" style="background:${s.color}"></i><span title="${esc(s.name)}">${esc(s.name)}</span><b>${trendFormat(s.total, metric, false)}</b></span>`).join("");
 
-  trendChartData = { W, H, L, R, T, B, plotW, plotH, keys, series, totalVals, metric, view, maxVal };
-  const sectionClass = `card span-12 reveal trend-section${state.trendFullscreen ? " chart-expanded" : ""}`;
   return `<section class="${sectionClass}">
-    <div class="card-head">
-      <div><h2>${title}</h2><div class="hint">${hint}</div></div>
-      ${controls}
-    </div>
-    <div class="trend-wrap">
-      <div class="trend-canvas">
-        <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">
-          ${gridLines}
-          ${xLabels}
-          <line id="trendCrosshair" class="trend-crosshair" x1="0" y1="${T}" x2="0" y2="${T + plotH}" visibility="hidden"></line>
-          ${paths}
-          <g id="trendHoverDots"></g>
-        </svg>
-        <div class="trend-tooltip" id="trendTooltip"></div>
+    <div class="trend-shell">
+      <div class="card-head">
+        <div><h2>${title}</h2><div class="hint">${hint}</div></div>
+        ${controls}
       </div>
+      <div class="trend-chart-area">
+        <div class="trend-wrap">
+          <div class="trend-canvas" id="trendCanvas">
+            <div class="trend-tooltip" id="trendTooltip"></div>
+          </div>
+        </div>
+      </div>
+      <div class="trend-legend">${legend}</div>
     </div>
-    <div class="trend-legend">${legend}</div>
   </section>`;
 }
 
@@ -1789,6 +2203,11 @@ function heatmapHtml(rows) {
       <div class="hm-legend">少 <span class="hm-cell"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span><span class="hm-cell l5"></span> 多</div>
     </section>`;
 }
+
+window.addEventListener("resize", () => {
+  if (state.tab === "overview") renderBarAxis();
+  if (state.trendPickerOpen) placeTrendPicker();
+});
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: 0.08 });
 setTimeout(() => $$(".reveal").forEach(el => io.observe(el)), 100);
