@@ -199,23 +199,23 @@
   .active-filters .af button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; }
   /* ---------- heatmap (GitHub-style fixed 53 x 7 grid) ---------- */
   .heatmap {
-    --hm-cell: 11px; --hm-gap: 3px;
-    display: flex; gap: 8px; padding: 4px 0 6px;
+    --hm-cell: 16px; --hm-gap: 4px;
+    display: flex; gap: 10px; padding: 4px 0 6px;
     overflow-x: auto; overflow-y: hidden;
   }
-  .hm-days { display: flex; flex-direction: column; gap: var(--hm-gap); font-size: 10px; color: var(--dim2); flex: 0 0 auto; padding-top: 18px; }
+  .hm-days { display: flex; flex-direction: column; gap: var(--hm-gap); font-size: 11px; color: var(--dim2); flex: 0 0 auto; padding-top: 18px; }
   .hm-days span { height: var(--hm-cell); line-height: var(--hm-cell); }
   .hm-grid-wrap { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
-  .hm-months-row { display: flex; gap: var(--hm-gap); height: 14px; font-size: 10.5px; color: var(--dim2); width: max-content; }
+  .hm-months-row { display: flex; gap: var(--hm-gap); height: 14px; font-size: 11px; color: var(--dim2); width: max-content; }
   .hm-months-row span { flex: 0 0 var(--hm-cell); width: var(--hm-cell); overflow: visible; white-space: nowrap; }
   .hm-grid { display: flex; gap: var(--hm-gap); width: max-content; }
   .hm-col { flex: 0 0 var(--hm-cell); width: var(--hm-cell); display: flex; flex-direction: column; gap: var(--hm-gap); }
-  .hm-cell { width: var(--hm-cell); height: var(--hm-cell); border-radius: 2px; background: var(--input-bg); transition: outline .15s; }
+  .hm-cell { width: var(--hm-cell); height: var(--hm-cell); border-radius: 3px; background: var(--input-bg); transition: outline .15s; }
   .hm-cell:hover { outline: 1px solid var(--c1); outline-offset: 1px; }
   .hm-cell.l1 { background: #0e4429; } .hm-cell.l2 { background: #006d32; } .hm-cell.l3 { background: #26a641; } .hm-cell.l4 { background: #39d353; } .hm-cell.l5 { background: #69f0ae; }
   body.light .hm-cell.l1 { background: #c6f6d5; } body.light .hm-cell.l2 { background: #9be9a8; } body.light .hm-cell.l3 { background: #40c463; } body.light .hm-cell.l4 { background: #30a14e; } body.light .hm-cell.l5 { background: #216e39; }
   .hm-legend { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim2); margin-top: 10px; justify-content: flex-end; }
-  .hm-legend .hm-cell { width: 11px; height: 11px; flex: 0 0 11px; }
+  .hm-legend .hm-cell { width: 14px; height: 14px; flex: 0 0 14px; }
   .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--line); }  .seg button {
     border: 0; background: transparent; color: var(--dim); padding: 5px 12px; border-radius: 7px;
     font-size: 12px; cursor: pointer; font-family: inherit; transition: all .18s;
@@ -334,17 +334,46 @@
   body:not(.light) .tag.qoder { color: #ffab6b; }
 
   .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .chart-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .trend-wrap { overflow-x: auto; padding: 2px 0 4px; }
-  .trend-svg { display: block; width: 100%; min-width: 680px; height: auto; }
+  .trend-canvas { position: relative; min-width: 680px; }
+  .trend-svg { display: block; width: 100%; height: auto; }
   .trend-svg .trend-grid { stroke: var(--line); stroke-width: 1; }
   .trend-svg .trend-axis { fill: var(--dim2); font-size: 10px; }
   .trend-svg .trend-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .trend-svg .trend-dot { stroke: var(--panel-solid); stroke-width: 1; }
+  .trend-svg .trend-crosshair { stroke: var(--dim2); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+  .trend-tooltip {
+    display: none; position: absolute; top: 8px; z-index: 6; pointer-events: none;
+    min-width: 150px; max-width: 300px; padding: 9px 10px; border-radius: 10px;
+    background: var(--panel-solid); border: 1px solid var(--line-strong);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .45); color: var(--txt);
+    font-size: 11px; line-height: 1.55;
+  }
+  .trend-tooltip.show { display: block; }
+  .trend-tip-title { color: var(--txt); font-weight: 650; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .trend-tip-row { display: flex; align-items: center; gap: 6px; }
+  .trend-tip-row .nm { flex: 1; min-width: 0; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trend-tip-row .val { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .trend-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--dim); }
   .trend-legend .item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
   .trend-legend .item b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
   .trend-legend .item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
   .trend-empty { color: var(--dim2); font-size: 12px; padding: 28px 6px; text-align: center; }
+  .trend-section.chart-expanded {
+    position: fixed; inset: 0; z-index: 95; margin: 0; width: auto; max-width: none; height: auto;
+    display: flex; flex-direction: column; overflow: auto; background: var(--panel-solid);
+    border: 0; border-radius: 0; box-shadow: var(--shadow); padding: 22px 26px 20px;
+  }
+  .trend-section.chart-expanded:hover { transform: none; }
+  .trend-section.chart-expanded .trend-wrap { flex: 1; }
+  .trend-section.chart-expanded .trend-canvas { min-width: 900px; }
+  body.trend-modal-open { overflow: hidden; }
+  body.trend-modal-open .wrap { z-index: 100; }
+  @media (max-width: 720px) {
+    .trend-section.chart-expanded { padding: 16px 12px; }
+    .trend-section.chart-expanded .trend-canvas { min-width: 680px; }
+  }
   .mini-bar { height: 6px; border-radius: 4px; background: var(--input-bg); overflow: hidden; min-width: 60px; }
   .mini-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--c1), var(--c2)); transition: width 1s cubic-bezier(.22,1,.36,1); }
 
@@ -542,8 +571,9 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { data: null, tab: "overview", grain: "day", search: "", from: "", to: "", rangePreset: "all", trendMetric: "total", heatEnd: "", tools: new Set(), models: new Set(), sources: new Set(), isDemo: false, allTools: [], allModels: [], allSources: [],
+const state = { data: null, tab: "overview", grain: "day", search: "", from: "", to: "", rangePreset: "all", trendMetric: "total", trendView: "models", trendFullscreen: false, barView: "trend", barSpan: "6m", heatEnd: "", tools: new Set(), models: new Set(), sources: new Set(), isDemo: false, allTools: [], allModels: [], allSources: [],
   sort: { models: { key: "total", dir: "desc" }, daily: { key: "date", dir: "desc" } } };
+let trendChartData = null;
 const COLORS = ["#6ee7ff", "#8b7bff", "#ff8f6b", "#5ee6a8", "#ffd166", "#ff6b9d", "#a78bfa", "#38bdf8", "#fb923c", "#34d399", "#f472b6", "#facc15"];
 const TOOL_COLORS = {
   DSH: "#6ee7ff", Antigravity: "#8b7bff", Codex: "#5ee6a8", "Trae CN": "#ff8f6b",
@@ -595,6 +625,25 @@ function shiftYmd(ymd, days) {
   const d = parseYmd(ymd);
   d.setDate(d.getDate() + days);
   return localYmd(d);
+}
+function trendValue(r, metric) {
+  if (metric === "cost") return Number(r.costCNY) || 0;
+  if (metric === "credits") return Number(r.credits) || 0;
+  return Number(r.total) || 0;
+}
+function trendFormat(v, metric, full = false) {
+  if (metric === "cost") return full ? fmtMoney(v) : fmtMoneyShort(v);
+  if (metric === "credits") return fmtCredits(v);
+  return full ? fmtFull(v) : fmt(v);
+}
+function barRowsForSpan(rows) {
+  if (state.barView === "total") return rows;
+  const days = { "1m": 30, "3m": 90, "6m": 182 }[state.barSpan] || 182;
+  const dates = rows.map(r => r.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  if (!dates.length) return rows;
+  const end = dates[dates.length - 1];
+  const start = shiftYmd(end, -(days - 1));
+  return rows.filter(r => r.date >= start && r.date <= end);
 }
 function fmtMoney(n) {
   n = Number(n) || 0;
@@ -844,6 +893,76 @@ function renderActiveFilters() {
   el.innerHTML = parts.join("");
 }
 
+function bindTrendHover() {
+  const d = trendChartData;
+  const svg = document.querySelector(".trend-svg");
+  const tip = document.getElementById("trendTooltip");
+  const cross = document.getElementById("trendCrosshair");
+  const dots = document.getElementById("trendHoverDots");
+  if (!d || !svg || !tip || !cross || !dots) return;
+  const xAt = i => d.keys.length === 1 ? d.L + d.plotW / 2 : d.L + (i / (d.keys.length - 1)) * d.plotW;
+  const yAt = v => d.T + d.plotH - (v / d.maxVal) * d.plotH;
+  const hide = () => {
+    tip.classList.remove("show");
+    cross.setAttribute("visibility", "hidden");
+    dots.innerHTML = "";
+  };
+  const show = e => {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const vx = ((e.clientX - rect.left) / rect.width) * d.W;
+    let idx = d.keys.length === 1 ? 0 : Math.round(((vx - d.L) / d.plotW) * (d.keys.length - 1));
+    idx = Math.max(0, Math.min(d.keys.length - 1, idx));
+    const x = xAt(idx);
+    cross.setAttribute("x1", x.toFixed(1));
+    cross.setAttribute("x2", x.toFixed(1));
+    cross.setAttribute("visibility", "visible");
+    dots.innerHTML = d.series.map(s =>
+      `<circle class="trend-dot" cx="${x.toFixed(1)}" cy="${yAt(s.vals[idx]).toFixed(1)}" r="3.5" fill="${s.color}"></circle>`
+    ).join("");
+    const items = d.series.map(s => ({ name: s.name, val: s.vals[idx], color: s.color }))
+      .filter(it => it.val > 0)
+      .sort((a, b) => b.val - a.val);
+    let rowsHtml = items.map(it => `<div class="trend-tip-row">
+      <i class="dot" style="background:${it.color}"></i>
+      <span class="nm">${esc(it.name)}</span>
+      <span class="val">${trendFormat(it.val, d.metric, true)}</span>
+    </div>`).join("");
+    if (d.view === "models") {
+      rowsHtml += `<div class="trend-tip-row" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line)">
+        <span class="nm">总计</span>
+        <span class="val">${trendFormat(d.totalVals[idx] || 0, d.metric, true)}</span>
+      </div>`;
+    }
+    tip.innerHTML = `<div class="trend-tip-title">${esc(d.keys[idx])}</div>${rowsHtml}`;
+    tip.classList.add("show");
+    const canvas = tip.parentElement;
+    const canvasRect = canvas.getBoundingClientRect();
+    const leftPx = ((x / d.W) * rect.width) + (rect.left - canvasRect.left);
+    const tipW = tip.offsetWidth;
+    let left = leftPx + 12;
+    if (left + tipW > canvas.clientWidth - 4) left = leftPx - tipW - 12;
+    if (left < 4) left = 4;
+    tip.style.left = left + "px";
+    tip.style.top = "8px";
+  };
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", hide);
+}
+
+function openTrendFullscreen() {
+  state.trendFullscreen = true;
+  document.body.classList.add("trend-modal-open");
+  renderTab();
+}
+
+function closeTrendFullscreen(rerender = true) {
+  state.trendFullscreen = false;
+  document.body.classList.remove("trend-modal-open");
+  if (rerender) renderTab();
+}
+
 function renderTab() {
   const v = $("#view");
   const rows = filteredRows();
@@ -866,33 +985,66 @@ function renderTab() {
     state.trendMetric = el.dataset.trendMetric;
     renderTab();
   }));
+  $$("#trendViewSeg [data-trend-view]").forEach(el => el.addEventListener("click", () => {
+    state.trendView = el.dataset.trendView;
+    renderTab();
+  }));
+  $$("#barViewSeg [data-bar-view]").forEach(el => el.addEventListener("click", () => {
+    state.barView = el.dataset.barView;
+    renderTab();
+  }));
+  $$("#barSpanSeg [data-bar-span]").forEach(el => el.addEventListener("click", () => {
+    state.barSpan = el.dataset.barSpan;
+    renderTab();
+  }));
+  $$("[data-trend-fullscreen]").forEach(el => el.addEventListener("click", () => {
+    if (state.trendFullscreen) closeTrendFullscreen();
+    else openTrendFullscreen();
+  }));
+  bindTrendHover();
 }
 
 /* ---------- overview ---------- */
 function viewOverview(rows, agg) {
-  const byDate = Object.entries(agg.byDate).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => a.key < b.key ? -1 : 1);
   const byTool = Object.entries(agg.byTool).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
   const byModel = Object.entries(agg.byModel).map(([k, v]) => ({ key: k.split("\u0001"), ...v })).sort((a, b) => b.total - a.total);
-  const maxDate = Math.max(1, ...byDate.map(x => x.total));
+
+  // The token bar chart is intentionally capped to a readable span (max 6 months),
+  // while the global filters and all other cards still see the full selection.
+  const barRows = barRowsForSpan(rows);
+  const barAgg = aggregate(barRows);
+  const barByDate = Object.entries(barAgg.byDate).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => a.key < b.key ? -1 : 1);
+  const barByTool = Object.entries(barAgg.byTool).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
+  const barTotals = barRows.reduce((a, r) => ({
+    total: a.total + (r.total || 0), calls: a.calls + (r.calls || 0), costCNY: a.costCNY + (r.costCNY || 0),
+  }), { total: 0, calls: 0, costCNY: 0 });
+  const barData = state.barView === "total" ? [{ key: "总量", ...barTotals }] : barByDate;
+  const maxDate = Math.max(1, ...barData.map(x => x.total));
 
   const dayTool = {};
-  rows.forEach(r => {
-    const k = grainKey(r.date);
+  barRows.forEach(r => {
+    const k = state.barView === "total" ? "总量" : grainKey(r.date);
     dayTool[k] = dayTool[k] || {};
     dayTool[k][r.tool] = (dayTool[k][r.tool] || 0) + r.total;
   });
-  const toolOrder = byTool.map(x => x.key);
-  const labelStep = Math.max(1, Math.ceil(byDate.length / 30));
+  const toolOrder = barByTool.map(x => x.key);
+  const labelStep = Math.max(1, Math.ceil(barData.length / 30));
+  const showBarLabels = state.barView !== "total" && barData.length > 1;
+  const barXLabel = key => {
+    if (state.grain === "year") return key;
+    if (key.length > 7) return key.slice(5);
+    return key.slice(2);
+  };
 
-  const barsHtml = byDate.map((x, i) => {
+  const barsHtml = barData.map((x, i) => {
     const h = Math.max(2, (x.total / maxDate) * 100);
     const parts = toolOrder.filter(t => (dayTool[x.key] || {})[t]).map(t =>
       `<i style="display:block;height:${((dayTool[x.key][t] || 0) / x.total) * 100}%;background:${toolColor(t)}"></i>`
     ).join("");
     return `<div class="bar-wrap">
-      <div class="tip"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${x.calls.toLocaleString()} 次调用${x.costCNY ? `<br>${money(x)}` : ""}<br>${toolOrder.filter(t => dayTool[x.key] && dayTool[x.key][t]).map(t => `${esc(TOOL_LABELS[t] || t)} ${fmt(dayTool[x.key][t])}`).join("<br>")}</div>
+      <div class="tip"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${Number(x.calls || 0).toLocaleString()} 次调用${x.costCNY ? `<br>${money(x)}` : ""}<br>${toolOrder.filter(t => dayTool[x.key] && dayTool[x.key][t]).map(t => `${esc(TOOL_LABELS[t] || t)} ${fmt(dayTool[x.key][t])}`).join("<br>")}</div>
       <div class="bar" data-h="${h}">${parts}</div>
-      <div class="x">${i % labelStep === 0 ? esc(x.key.slice(5)) : ""}</div>
+      <div class="x">${showBarLabels && i % labelStep === 0 ? esc(barXLabel(x.key)) : ""}</div>
     </div>`;
   }).join("");
 
@@ -935,15 +1087,33 @@ function viewOverview(rows, agg) {
 
   const grainTitle = { day: "每日", week: "每周", month: "每月", year: "每年" }[state.grain] || "每日";
   const grainUnit = { day: "天", week: "周", month: "月", year: "年" }[state.grain] || "天";
+  const spanText = { "1m": "近 1 个月", "3m": "近 3 个月", "6m": "近半年" }[state.barSpan] || "近半年";
+  const barTitle = state.barView === "total" ? "总量 Token 用量" : `${grainTitle} Token 用量`;
+  const barHint = state.barView === "total"
+    ? "当前筛选总量 · 按工具堆叠 · 已隐藏日期"
+    : `${spanText}（与当前筛选取交集）· 按${grainName()}聚合 · 共 ${barData.length} ${grainUnit}`;
+  const barViewControls = `<div class="chart-controls">
+    <div class="seg" id="barViewSeg">
+      <button data-bar-view="trend" class="${state.barView === "trend" ? "on" : ""}">趋势</button>
+      <button data-bar-view="total" class="${state.barView === "total" ? "on" : ""}">总量</button>
+    </div>
+    ${state.barView === "trend" ? `<div class="seg" id="barSpanSeg">
+      <button data-bar-span="1m" class="${state.barSpan === "1m" ? "on" : ""}">1月</button>
+      <button data-bar-span="3m" class="${state.barSpan === "3m" ? "on" : ""}">3月</button>
+      <button data-bar-span="6m" class="${state.barSpan === "6m" ? "on" : ""}">半年</button>
+    </div>` : ""}
+  </div>`;
 
   return `
     <div class="grid">
       <section class="card span-12 reveal">
-        <h2>${grainTitle} Token 用量</h2>
-        <div class="hint">按日期升序 · 按工具堆叠 · 共 ${byDate.length} 个${grainUnit}</div>
+        <div class="card-head">
+          <div><h2>${barTitle}</h2><div class="hint">${barHint}</div></div>
+          ${barViewControls}
+        </div>
         <div class="bars-scroll"><div class="bars">${barsHtml}</div></div>
         <div class="bar-legend">
-          ${byTool.map((x, i) => `<span><i class="dot" style="background:${toolColor(x.key)}"></i>${esc(TOOL_LABELS[x.key] || x.key)} ${fmt(x.total)}</span>`).join("")}
+          ${barByTool.map((x, i) => `<span><i class="dot" style="background:${toolColor(x.key)}"></i>${esc(TOOL_LABELS[x.key] || x.key)} ${fmt(x.total)}</span>`).join("")}
         </div>
       </section>
 
@@ -1101,11 +1271,18 @@ function openDrawer(title, sub, body) {
 }
 function closeDrawer() {
   $("#drawer").classList.remove("show");
-  $("#overlay").classList.remove("show");
+  if (!state.trendFullscreen) $("#overlay").classList.remove("show");
 }
 $("#dClose").addEventListener("click", closeDrawer);
-$("#overlay").addEventListener("click", closeDrawer);
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+$("#overlay").addEventListener("click", () => {
+  if (state.trendFullscreen) closeTrendFullscreen();
+  else closeDrawer();
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (state.trendFullscreen) closeTrendFullscreen();
+  else closeDrawer();
+});
 
 function openWorkspace(ws) {
   const rows = filteredRows().filter(r => r.workspace === ws);
@@ -1319,7 +1496,7 @@ function syncDataBounds() {
     const sel = $("#rangePreset");
     if (sel) sel.value = "custom";
   }
-  if (state.data && state.data.hasCredits) state.trendMetric = "credits";
+  if (state.data && state.data.hasCredits && state.trendMetric === "total") state.trendMetric = "credits";
 }
 
 /* ---------- filters ---------- */
@@ -1404,6 +1581,7 @@ $("#refreshBtn").addEventListener("click", async () => {
 });
 
 $$(".tab").forEach(t => t.addEventListener("click", () => {
+  if (state.trendFullscreen) closeTrendFullscreen(false);
   $$(".tab").forEach(x => x.classList.remove("active"));
   t.classList.add("active");
   state.tab = t.dataset.tab;
@@ -1427,44 +1605,55 @@ document.addEventListener("click", e => {
   }
 });
 
-/* ---------- model usage / 积分 trend ---------- */
+/* ---------- model usage / cost / 积分 trend ---------- */
 function modelTrendHtml(rows) {
   const creditsAvailable = rows.some(r => (r.credits || 0) > 0);
-  const metric = state.trendMetric === "credits" && creditsAvailable ? "credits" : "total";
-  const metricLabel = metric === "credits" ? "积分" : "Token";
+  const metric = state.trendMetric === "cost" ? "cost" : (state.trendMetric === "credits" && creditsAvailable ? "credits" : "total");
+  const metricName = metric === "cost" ? "费用" : metric === "credits" ? "积分" : "Token";
+  const view = state.trendView === "total" ? "total" : "models";
+  const metricToggle = `<div class="seg" id="trendMetricSeg">
+      <button data-trend-metric="total" class="${metric === "total" ? "on" : ""}">Token</button>
+      <button data-trend-metric="cost" class="${metric === "cost" ? "on" : ""}">费用</button>
+      ${creditsAvailable ? `<button data-trend-metric="credits" class="${metric === "credits" ? "on" : ""}">积分</button>` : ""}
+    </div>`;
+  const viewToggle = `<div class="seg" id="trendViewSeg">
+      <button data-trend-view="models" class="${view === "models" ? "on" : ""}">分模型</button>
+      <button data-trend-view="total" class="${view === "total" ? "on" : ""}">总量</button>
+    </div>`;
+  const fullscreenBtn = `<button class="btn sm" data-trend-fullscreen>${state.trendFullscreen ? "退出全屏" : "全屏"}</button>`;
+  const controls = `<div class="chart-controls">${metricToggle}${viewToggle}${fullscreenBtn}</div>`;
+
+  const valuedRows = rows.filter(r => trendValue(r, metric) > 0);
+  const keys = [...new Set(valuedRows.map(r => grainKey(r.date)).filter(k => k && k !== "?"))].sort();
+  const keyIndex = new Map(keys.map((k, i) => [k, i]));
   const byModel = new Map();
-  rows.forEach(r => {
-    const val = Number(metric === "credits" ? (r.credits || 0) : (r.total || 0));
-    if (!val) return;
+  const totalVals = new Array(keys.length).fill(0);
+  valuedRows.forEach(r => {
+    const val = trendValue(r, metric);
+    const idx = keyIndex.get(grainKey(r.date));
+    if (idx === undefined) return;
+    totalVals[idx] += val;
     const name = r.model || "unknown";
-    const cur = byModel.get(name) || { model: name, total: 0 };
+    const cur = byModel.get(name) || { name, total: 0, vals: new Array(keys.length).fill(0) };
     cur.total += val;
+    cur.vals[idx] += val;
     byModel.set(name, cur);
   });
   const top = [...byModel.values()].sort((a, b) => b.total - a.total).slice(0, 8);
-  const keys = [...new Set(rows.map(r => grainKey(r.date)).filter(k => k && k !== "?"))].sort();
-  const keyIndex = new Map(keys.map((k, i) => [k, i]));
-  const series = top.map((m, i) => {
-    const vals = new Array(keys.length).fill(0);
-    rows.forEach(r => {
-      if ((r.model || "unknown") !== m.model) return;
-      const v = Number(metric === "credits" ? (r.credits || 0) : (r.total || 0));
-      if (!v) return;
-      const idx = keyIndex.get(grainKey(r.date));
-      if (idx !== undefined) vals[idx] += v;
-    });
-    return { ...m, vals, color: COLORS[i % COLORS.length] };
-  });
-  const metricToggle = creditsAvailable ? `<div class="seg" id="trendMetricSeg">
-      <button data-trend-metric="total" class="${metric === "total" ? "on" : ""}">Token</button>
-      <button data-trend-metric="credits" class="${metric === "credits" ? "on" : ""}">积分</button>
-    </div>` : "";
-  const title = metric === "credits" ? "模型积分使用趋势" : "模型积分 / Token 使用趋势";
-  const hint = `按${grainName()}聚合 · Top 8 模型 · 共 ${keys.length} 个周期 · 单位 ${metricLabel}${creditsAvailable ? "" : " · 暂无积分明细"}`;
-  if (!top.length || !keys.length) {
-    return `<section class="card span-12 reveal">
-      <div class="card-head"><div><h2>${title}</h2><div class="hint">${hint}</div></div>${metricToggle}</div>
-      <div class="trend-empty">当前筛选下没有可展示的模型${metricLabel}数据</div>
+  const series = view === "total"
+    ? [{ name: "总量", color: COLORS[0], total: totalVals.reduce((a, b) => a + b, 0), vals: totalVals }]
+    : top.map((m, i) => ({ ...m, color: COLORS[i % COLORS.length] }));
+  const title = view === "total"
+    ? (metric === "cost" ? "总计费用趋势" : metric === "credits" ? "积分总览趋势" : "Token 总览趋势")
+    : (metric === "cost" ? "模型费用趋势" : metric === "credits" ? "模型积分使用趋势" : "模型 Token 消耗趋势");
+  const metricUnit = metric === "cost" ? "CNY" : metricName;
+  const hint = `按${grainName()}聚合 · ${view === "total" ? "全部模型汇总" : "Top 8 模型"} · 共 ${keys.length} 个周期 · 单位 ${metricUnit}`;
+
+  trendChartData = null;
+  if (!keys.length || !series.length) {
+    return `<section class="card span-12 reveal trend-section${state.trendFullscreen ? " chart-expanded" : ""}">
+      <div class="card-head"><div><h2>${title}</h2><div class="hint">${hint}</div></div>${controls}</div>
+      <div class="trend-empty">当前筛选下没有可展示的${metricName}数据</div>
     </section>`;
   }
 
@@ -1475,7 +1664,7 @@ function modelTrendHtml(rows) {
   const yAt = v => T + plotH - (v / maxVal) * plotH;
   const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
     const y = T + plotH - f * plotH;
-    const label = metric === "credits" ? fmtCredits(maxVal * f) : fmt(maxVal * f);
+    const label = trendFormat(maxVal * f, metric);
     return `<line class="trend-grid" x1="${L}" y1="${y}" x2="${W - R}" y2="${y}"></line>
       <text class="trend-axis" x="${L - 8}" y="${y + 3}" text-anchor="end">${label}</text>`;
   }).join("");
@@ -1488,23 +1677,30 @@ function modelTrendHtml(rows) {
   const paths = series.map(s => {
     const pts = s.vals.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
     const dots = keys.length <= 80
-      ? s.vals.map((v, i) => `<circle class="trend-dot" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.5" fill="${s.color}"><title>${esc(s.model)} · ${esc(keys[i])} · ${metric === "credits" ? fmtCredits(v) : fmt(v)} ${metricLabel}</title></circle>`).join("")
+      ? s.vals.map((v, i) => `<circle class="trend-dot" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.5" fill="${s.color}"></circle>`).join("")
       : "";
-    return `<polyline class="trend-line" stroke="${s.color}" points="${pts}"><title>${esc(s.model)}</title></polyline>${dots}`;
+    return `<polyline class="trend-line" stroke="${s.color}" points="${pts}"></polyline>${dots}`;
   }).join("");
-  const legend = series.map(s => `<span class="item"><i class="dot" style="background:${s.color}"></i><span title="${esc(s.model)}">${esc(s.model)}</span><b>${metric === "credits" ? fmtCredits(s.total) : fmt(s.total)}</b></span>`).join("");
+  const legend = series.map(s => `<span class="item"><i class="dot" style="background:${s.color}"></i><span title="${esc(s.name)}">${esc(s.name)}</span><b>${trendFormat(s.total, metric, false)}</b></span>`).join("");
 
-  return `<section class="card span-12 reveal">
+  trendChartData = { W, H, L, R, T, B, plotW, plotH, keys, series, totalVals, metric, view, maxVal };
+  const sectionClass = `card span-12 reveal trend-section${state.trendFullscreen ? " chart-expanded" : ""}`;
+  return `<section class="${sectionClass}">
     <div class="card-head">
       <div><h2>${title}</h2><div class="hint">${hint}</div></div>
-      ${metricToggle}
+      ${controls}
     </div>
     <div class="trend-wrap">
-      <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">
-        ${gridLines}
-        ${xLabels}
-        ${paths}
-      </svg>
+      <div class="trend-canvas">
+        <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">
+          ${gridLines}
+          ${xLabels}
+          <line id="trendCrosshair" class="trend-crosshair" x1="0" y1="${T}" x2="0" y2="${T + plotH}" visibility="hidden"></line>
+          ${paths}
+          <g id="trendHoverDots"></g>
+        </svg>
+        <div class="trend-tooltip" id="trendTooltip"></div>
+      </div>
     </div>
     <div class="trend-legend">${legend}</div>
   </section>`;

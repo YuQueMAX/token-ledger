@@ -18,8 +18,8 @@ It reads local logs (no network, no telemetry, nothing uploaded), deduplicates r
 - **Long history** — scans all available log files with no fixed retention window, plus date presets (7d / 30d / 90d / 1y / YTD / all) and day / week / month / year grain
 - **Automatic deduplication** — repeated / replayed records are counted once
 - **Animated web dashboard** — daily bar chart, tool donut, model ranking, project cards
-- **Fixed GitHub-style heatmap** — always 53 weeks × 7 days with fixed 11px cells (scrolls instead of stretching on small screens)
-- **Model usage / 积分 trend** — interactive top-8 model trend chart with Token / 积分 switching; automatically uses WorkBuddy credit data when present
+- **Fixed GitHub-style heatmap** — always 53 weeks × 7 days with fixed 16px cells (scrolls instead of stretching on small screens)
+- **Model usage / fee / 积分 trend** — interactive top-8 model lines or total overview, Token / 费用 / 积分 metric switching, per-period hover tooltip, and fullscreen mode; automatically uses WorkBuddy credit data when present
 - **Click-to-inspect** — open any project / model / tool for a detail drawer
 - **Filters** — date range, free-text search, per-tool chips, model multi-select, source chips
 - **Export** — CSV / JSON of the current filtered view (includes `credits` and `costEst`)
@@ -240,9 +240,9 @@ Models that are still unknown (e.g. `codex-auto-review`, `gemini-4-neon`,
 
 ## Dashboard visualizations
 
-- **Token contribution heatmap** — fixed GitHub-style 53 columns × 7 rows (371 cells, 11px each). The grid never stretches or shrinks with the amount of data; narrow screens scroll it horizontally. It always covers the 53 weeks ending at the latest filtered date.
-- **Model 积分 / Token trend** — top-8 model trend with a Token / 积分 toggle when credit rows exist; WorkBuddy's daily 积分 cache is the built-in credit source, and imports can supply a `credits` column.
-- **Long history controls** — quick preset ranges (7d / 30d / 90d / 1y / YTD / all), date inputs, and day / week / month / year grain. The token bar chart scrolls horizontally instead of crushing bars when there are many periods.
+- **Token contribution heatmap** — fixed GitHub-style 53 columns × 7 rows (371 cells, 16px each). The grid never stretches or shrinks with the amount of data; narrow screens scroll it horizontally. It always covers the 53 weeks ending at the latest filtered date.
+- **Model / total trend chart** — metric switch for Token / 费用 / 积分, view switch for 分模型 (Top 8) / 总量; Token consumption + token overview, model cost + total cost are four combinations of those controls. Hovering shows the exact period values (plus total), and the chart supports fullscreen mode.
+- **Long history controls** — quick preset ranges (7d / 30d / 90d / 1y / YTD / all), date inputs, and day / week / month / year grain. The token bar chart is capped to a readable window (1 month / 3 months / 6 months) and has a 总量 mode that hides date labels; it scrolls instead of crushing bars when needed.
 
 ---
 
