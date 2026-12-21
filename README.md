@@ -138,14 +138,15 @@ token-ledger/
 
 - **DSH**: `totalTokens = inputTokens + outputTokens + cacheReadTokens`
 - **Antigravity**: `totalTokens` from the ledger
-- **Codex**: `input_tokens + output_tokens + cached_input_tokens` (Codex's own `total_tokens` excludes cache reads)
+- **Codex**: `input_tokens + output_tokens` — Codex's `input_tokens` already includes `cached_input_tokens` (and its own `total_tokens` equals `input_tokens + output_tokens`), so cached tokens must not be added a second time.
 - **Trae**: `total_tokens` from the log line
 
 ### How costs are computed
 
 - **DSH**: the wallet ledger stores CNY cost per `(day, model)` with no project/provider. The cost of each model is distributed across that model's rows proportionally to token counts, so the **per-model and total figures are exact** while per-project values are estimates.
 - **Antigravity**: per-call USD cost from the ledger, converted to CNY with the exchange rate recorded by Antigravity (`exchangeRateToCNY`, fallback `6.72`).
-- **Codex / Trae**: no local billing data → shown as `—`.
+- **Codex**: every `token_usage_record` carries the **model name** and the three token classes (fresh input / cached input / output). Cost is estimated from the model's official OpenAI standard rate (`CODEX_PRICES` in `collect.py`, source: [OpenAI API pricing](https://developers.openai.com/api/docs/pricing)), then converted to CNY with the same exchange rate. This is an **API-equivalent estimate** — if you use Codex through a ChatGPT subscription the real bill is the flat plan price, not this number.
+- **Trae**: no local billing data → shown as `—`.
 
 ---
 

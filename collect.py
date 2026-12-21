@@ -144,6 +144,51 @@ def _int(x):
 
 
 # --------------------------------------------------------------------------- #
+# Codex model pricing (USD per 1M tokens, OpenAI standard rates)
+# Source: https://developers.openai.com/api/docs/pricing
+#   input = fresh (uncached) input, output, cached = cached input read.
+# Models that are not listed (e.g. "codex-auto-review") simply cost 0.
+# --------------------------------------------------------------------------- #
+CODEX_PRICES = {
+    "gpt-6.3-astra": (8.00, 40.00, 0.40),
+    "gpt-6.2-sol": (2.00, 10.00, 0.10),
+    "gpt-6.1-terra": (1.00, 5.00, 0.05),
+    "gpt-6-luna": (0.10, 0.50, 0.01),
+    "gpt-6.2-astra": (8.00, 40.00, 0.40),
+    "gpt-6-astra": (10.00, 50.00, 1.00),
+    "gpt-6.1-sol": (2.00, 10.00, 0.10),
+    "gpt-6-sol": (2.00, 10.00, 0.20),
+    "gpt-5.6-sol": (5.00, 30.00, 0.50),
+    "gpt-5.6-terra": (2.00, 12.00, 0.20),
+    "gpt-5.6-luna": (0.20, 1.20, 0.02),
+    "gpt-5.5": (5.00, 30.00, 0.50),
+    "gpt-5.4": (2.50, 15.00, 0.25),
+    "gpt-5.4-mini": (0.75, 4.50, 0.075),
+    "gpt-5.4-nano": (0.20, 1.25, 0.02),
+    "gpt-5.3-codex": (1.75, 14.00, 0.175),
+    "gpt-5.2": (1.75, 14.00, 0.175),
+    "gpt-5.1": (1.25, 10.00, 0.125),
+    "gpt-4.1": (2.00, 8.00, 0.50),
+    "gpt-4.1-mini": (0.40, 1.60, 0.10),
+    "gpt-4o": (2.50, 10.00, 1.25),
+    "gpt-4o-mini": (0.15, 0.60, 0.075),
+}
+
+
+def _codex_cost(model, input_tokens, output_tokens, cached_tokens):
+    """Estimate USD cost for a Codex call using official per-token rates.
+
+    Codex's ``input_tokens`` already contains ``cached_input_tokens``, so the
+    fresh (uncached) input is ``input_tokens - cached_input_tokens``.
+    """
+    pr = CODEX_PRICES.get(model)
+    if not pr:
+        return 0.0
+    fresh = max(0, input_tokens - cached_tokens)
+    return (fresh * pr[0] + cached_tokens * pr[2] + output_tokens * pr[1]) / 1_000_000.0
+
+
+# --------------------------------------------------------------------------- #
 # DSH
 # --------------------------------------------------------------------------- #
 def _dsh_usage(o):
@@ -407,7 +452,7 @@ def collect_codex(log=print):
         files.extend(glob.glob(pat, recursive=True))
     files = sorted(set(files))
 
-    cells = defaultdict(lambda: [0, 0, 0, 0, 0])
+    cells = defaultdict(lambda: [0, 0, 0, 0, 0, 0.0])
     n_records = 0
     n_arch = 0
     for f in files:
@@ -436,10 +481,14 @@ def collect_codex(log=print):
                     model = p.get("model") or "codex"
                     c = cells[(day, ws, model)]
                     c[0] += 1
-                    c[1] += ti + to + tc
+                    # Codex's input_tokens already includes cached_input_tokens
+                    # (total_tokens = input_tokens + output_tokens), so do NOT
+                    # add the cache on top again.
+                    c[1] += ti + to
                     c[2] += ti
                     c[3] += to
                     c[4] += tc
+                    c[5] += _codex_cost(model, ti, to, tc)
                     n_records += 1
             if is_arch:
                 n_arch += 1
@@ -566,11 +615,12 @@ def build(verbose=True):
             })
     if cdx:
         for (day, ws, model), c in cdx["cells"].items():
+            usd = round(c[5], 6)
             rows.append({
                 "date": day, "tool": "Codex", "workspace": ws, "model": model,
                 "provider": "codex",
                 "calls": c[0], "total": c[1], "input": c[2], "output": c[3],
-                "cache": c[4], "costCNY": 0.0, "costUSD": 0.0,
+                "cache": c[4], "costUSD": usd, "costCNY": round(usd * rate, 6),
             })
     if trae:
         for (day, ws, model, provider), c in trae["cells"].items():
