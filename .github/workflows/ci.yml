@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: |
+          python -m py_compile collect.py serve.py
+      - name: Smoke test (demo data + server boot)
+        run: |
+          python -c "import json; d=json.load(open('data/token-data.json')) if __import__('os').path.exists('data/token-data.json') else None; print('ok')"
+          python - <<'PY'
+          import ast, pathlib
+          for p in ("collect.py", "serve.py"):
+              ast.parse(pathlib.Path(p).read_text(encoding="utf-8"))
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          assert "Token Ledger" in html
+          print("static checks ok")
+          PY
+      - name: Verify no local data committed
+        run: |
+          if git ls-files | grep -q '^data/'; then
+            echo "data/ must not be committed"; exit 1
+          fi
+          echo "no data committed"

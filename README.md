@@ -6,6 +6,8 @@ It reads local logs (no network, no telemetry, nothing uploaded), deduplicates r
 
 > Inspired by [ccusage](https://github.com/ccusage/ccusage) and [Claude Code Usage Monitor](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor), but with a browser UI and multi-tool support.
 
+![Token Ledger dashboard](docs/screenshot-dark.png)
+
 ---
 
 ## Features
@@ -73,6 +75,7 @@ If you run `serve.py` without a data file, it collects first automatically. If t
 ```bash
 python collect.py            # scan all sources and write data/token-data.json
 python collect.py -q         # quiet mode
+python make_demo.py          # write synthetic demo data (for previewing)
 python serve.py              # http://127.0.0.1:8792
 python serve.py --port 9000  # custom port
 python serve.py --open       # open the browser automatically
@@ -94,8 +97,10 @@ python serve.py --open       # open the browser automatically
 ```
 token-ledger/
 ├── collect.py          # log scanner -> data/token-data.json
+├── make_demo.py        # synthetic demo data generator
 ├── serve.py            # tiny local HTTP server + refresh API
 ├── index.html          # single-file dashboard UI (no build step)
+├── docs/               # screenshots
 ├── data/               # generated output (git-ignored)
 └── LICENSE
 ```
