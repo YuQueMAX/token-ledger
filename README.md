@@ -14,13 +14,15 @@ It reads local logs (no network, no telemetry, nothing uploaded), deduplicates r
 
 ## Features
 
-- **Multi-source aggregation** — scans logs from several assistants in one pass
+- **Multi-source aggregation** — scans logs from DSH, Antigravity, Codex, Trae CN, Claude Code, Gemini CLI, OpenCode, Cline, Roo Code, Kilo Code, Continue and WorkBuddy credits in one pass
+- **Long history** — scans all available log files with no fixed retention window, plus date presets (7d / 30d / 90d / 1y / YTD / all) and day / week / month / year grain
 - **Automatic deduplication** — repeated / replayed records are counted once
 - **Animated web dashboard** — daily bar chart, tool donut, model ranking, project cards
+- **Fixed GitHub-style heatmap** — always 53 weeks × 7 days with fixed 11px cells (scrolls instead of stretching on small screens)
+- **Model usage / 积分 trend** — interactive top-8 model trend chart with Token / 积分 switching; automatically uses WorkBuddy credit data when present
 - **Click-to-inspect** — open any project / model / tool for a detail drawer
-- **Time grain** — day / week / month aggregation
-- **Filters** — date range, free-text search, per-tool chips
-- **Export** — CSV / JSON of the current filtered view
+- **Filters** — date range, free-text search, per-tool chips, model multi-select, source chips
+- **Export** — CSV / JSON of the current filtered view (includes `credits` and `costEst`)
 - **Light & dark theme**
 - **Cost tracking** — per-model CNY costs plus USD costs converted with the recorded exchange rate
 - **Zero dependencies beyond Python's stdlib** (+ `zstandard` for compressed logs)
@@ -32,12 +34,18 @@ It reads local logs (no network, no telemetry, nothing uploaded), deduplicates r
 
 | Source | Local data location | Notes |
 |---|---|---|
-| **DSH** (the coding assistant) | `~/.dsh/sessions/**/session.v4.jsonl.zstd` | zstd-compressed JSONL; deduplicated by unique model reply; cost from `~/.dsh/.dshw-usage.json` |
+| **DSH** | `~/.dsh/sessions/**/session.v4.jsonl.zstd` | zstd-compressed JSONL; deduplicated by unique model reply; cost from `~/.dsh/.dshw-usage.json` |
 | **Antigravity (Gemini)** | `~/.gemini/antigravity/pricing_ledger_v1.json` + `conversation_summaries.db` | per-call token usage and cost; workspace attribution via SQLite |
 | **Codex (GPT)** | `~/.codex/sessions/**/*.jsonl` and `~/.codex/archived_sessions/**/*.jsonl` | `token_usage_record` events |
 | **Trae CN** | `%APPDATA%/Trae CN/logs/*/Modular/ai-agent_*_stdout.log` | real `TokenUsageEvent` lines only |
+| **Claude Code** | `~/.claude/projects/**/*.jsonl` (or `CLAUDE_CONFIG_DIR`) | per-message `usage`; multiple content blocks for one `requestId` are max-merged |
+| **Gemini CLI** | `~/.gemini/tmp/<project>/chats/session-*.jsonl` / `.json` (or `GEMINI_HOME`) | streaming rewrites with the same message id are max-merged; cached tokens stay a subset of input |
+| **OpenCode** | `~/.local/share/opencode/opencode.db` and `storage/message/**/*.json` (or `OPENCODE_DATA_DIR`) | reads SQLite + legacy JSON stores read-only; provider-computed `cost` is used |
+| **Cline / Roo Code / Kilo Code** | VS Code-family `User/globalStorage/<extension>/tasks/<task>/ui_messages.json` | reads each `api_req_started` payload; also checks Cursor, Windsurf, Trae and other VS Code-family hosts |
+| **Continue** | `~/.continue/sessions/*.json` (or `CONTINUE_GLOBAL_DIR`) | session aggregate or per-history `usage` |
+| **WorkBuddy** | `~/.wb-switch/official_usage_cache.json` | daily 积分 usage (no token transcript); import/export also supports an optional `credits` column |
 
-Sources whose data directory does not exist are simply skipped — the tool works on a machine that only has one of them.
+Sources whose data directory does not exist are simply skipped — the tool works on a machine that only has some of them.
 
 > **Privacy**: everything is processed locally. The `data/` directory (your real usage) is git-ignored and never committed. Only the built-in synthetic demo data ships with the repo.
 
@@ -107,6 +115,10 @@ python collect.py --list-imports
 
 or use the **导入** button in the toolbar (multipart upload, `source` defaults to the file name).
 
+CSV exports use the columns
+`date,tool,workspace,model,provider,source,calls,total,input,output,cache,costCNY,costUSD,credits,costEst`.
+The `credits` and `costEst` columns are optional on import; older CSV/JSON files remain compatible. `credits` is used by the 积分 trend / KPI when present.
+
 **How duplicates are avoided**
 
 Every row is keyed by `(source, date, tool, workspace, model, provider)`.
@@ -144,6 +156,8 @@ token-ledger/
 {
   "generatedAt": "2026-01-01T12:00:00+08:00",
   "usdToCny": 6.72,
+  "hasEstimatedCost": true,
+  "hasCredits": true,
   "rows": [
     {
       "date": "2026-01-01",
@@ -152,12 +166,14 @@ token-ledger/
       "model": "some-model",
       "provider": "some-provider",
       "calls": 12,
-      "total": 1234567,   // input + output + cacheRead
+      "total": 1234567,   // input + output + cacheRead (see per-source rules)
       "input": 1000,
       "output": 500,
       "cache": 1233067,
       "costCNY": 0.12,
-      "costUSD": 0.0
+      "costUSD": 0.0,
+      "credits": 0,       // optional 积分 (WorkBuddy / import)
+      "costEst": true     // optional, true when the cost is an estimate
     }
   ],
   "summary": { "byDate": [], "byTool": [], "byWorkspace": [], "byModel": [], "byProvider": [] },
@@ -171,13 +187,23 @@ token-ledger/
 - **Antigravity**: `totalTokens` from the ledger
 - **Codex**: `input_tokens + output_tokens` — Codex's `input_tokens` already includes `cached_input_tokens` (and its own `total_tokens` equals `input_tokens + output_tokens`), so cached tokens must not be added a second time.
 - **Trae**: `total_tokens` from the log line
+- **Claude Code**: fresh input + output + cache write + cache read; the display's `cache` column is cache reads and `input` includes fresh input + cache writes.
+- **Gemini CLI**: `input + output + thoughts`; `cached` is a subset of input and is not added again.
+- **OpenCode**: `tokens.total` when present (fallback: input + output + reasoning + cache read + cache write).
+- **Cline / Roo Code / Kilo Code**: `tokensIn + tokensOut + cacheReads + cacheWrites`.
+- **Continue**: `promptTokens + completionTokens`; `cachedTokens` is a subset of prompt tokens.
+- **WorkBuddy credits**: no token transcript; daily 积分 is stored in `credits`, while token fields stay 0.
 
 ### How costs are computed
 
 - **DSH**: the wallet ledger stores CNY cost per `(day, model)` with no project/provider. The cost of each model is distributed across that model's rows proportionally to token counts, so the **per-model and total figures are exact** while per-project values are estimates.
 - **Antigravity**: per-call USD cost from the ledger, converted to CNY with the exchange rate recorded by Antigravity (`exchangeRateToCNY`, fallback `6.72`).
 - **Codex**: every `token_usage_record` carries the **model name** and the three token classes (fresh input / cached input / output). Cost is estimated from the model's official OpenAI standard rate (`CODEX_PRICES` in `collect.py`, source: [OpenAI API pricing](https://developers.openai.com/api/docs/pricing)), then converted to CNY with the same exchange rate. This is an **API-equivalent estimate** — if you use Codex through a ChatGPT subscription the real bill is the flat plan price, not this number.
-- **Trae**: no local billing data → shown as `—`.
+- **Claude Code**: calculated from Anthropic list prices (`ANTHROPIC_PRICES`, input / output / cache read / 5m cache write), then converted with `usdToCny`; source: [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing).
+- **Gemini CLI**: calculated from Google list prices (`GEMINI_PRICES`, input / output / cache read); thinking tokens are billed at the output rate; source: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing).
+- **OpenCode / Cline / Roo Code / Kilo Code**: use a positive USD `cost` supplied by the tool when present, otherwise the generic estimator fills it.
+- **Continue**: no local cost → generic estimator fills it when a price is known.
+- **Trae / WorkBuddy credits**: no local billing data → shown as `—` (WorkBuddy 积分 is shown separately in `credits`).
 
 ### Estimating costs for imported / unpriced rows
 
@@ -191,7 +217,8 @@ Estimation priority (CNY per 1M tokens, `(input, output, cache)`):
 1. **Local DSH wallet blended rate** for the same model (actual CNY/token seen
    on this machine), also reused from any already-priced ledger rows.
 2. **OpenAI list price** (`CODEX_PRICES`, USD × `usdToCny`) for `gpt-*` models.
-3. **`EST_PRICE_CNY`** table for other models — list prices checked 2026-12-22:
+3. **Anthropic / Google list prices** (`ANTHROPIC_PRICES`, `GEMINI_PRICES`, USD × `usdToCny`) for Claude and Gemini models.
+4. **`EST_PRICE_CNY`** table for other models — list prices checked 2026-12-22:
 
 | Models | Source | input / output / cache (CNY per 1M) |
 |---|---|---|
@@ -211,9 +238,17 @@ Models that are still unknown (e.g. `codex-auto-review`, `gemini-4-neon`,
 
 ---
 
+## Dashboard visualizations
+
+- **Token contribution heatmap** — fixed GitHub-style 53 columns × 7 rows (371 cells, 11px each). The grid never stretches or shrinks with the amount of data; narrow screens scroll it horizontally. It always covers the 53 weeks ending at the latest filtered date.
+- **Model 积分 / Token trend** — top-8 model trend with a Token / 积分 toggle when credit rows exist; WorkBuddy's daily 积分 cache is the built-in credit source, and imports can supply a `credits` column.
+- **Long history controls** — quick preset ranges (7d / 30d / 90d / 1y / YTD / all), date inputs, and day / week / month / year grain. The token bar chart scrolls horizontally instead of crushing bars when there are many periods.
+
+---
+
 ## Extending
 
-To add a new source, implement a `collect_<name>(log)` function in `collect.py` that returns cells keyed by `(day, workspace, model)` with `[calls, total, input, output, cache, ...]`, and append them to `rows` in `build()`.
+To add a new source, implement a `collect_<name>(log)` function in `collect.py` that returns cells plus a `tool` / `calls` summary, and append it in `build()`. Each cell is keyed by `(day, workspace, model, provider)` with `[calls, total, input, output, cache, costUSD, credits]`; additional scanners already follow this layout.
 
 ## License
 

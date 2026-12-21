@@ -197,21 +197,25 @@
   .active-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: -6px 0 12px; }
   .active-filters .af { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: rgba(110,231,255,.13); color: var(--c1); }
   .active-filters .af button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; }
-  /* ---------- heatmap ---------- */
-  .heatmap { display: flex; gap: 8px; padding: 4px 0 6px; }
-  .hm-days { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; font-size: 11px; color: var(--dim2); flex: 0 0 auto; padding-top: 18px; }
-  .hm-days span { height: 13px; line-height: 13px; }
-  .hm-grid-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .hm-months-row { display: flex; gap: 3px; height: 14px; font-size: 11px; color: var(--dim2); }
-  .hm-months-row span { flex: 1 1 0; min-width: 0; overflow: visible; white-space: nowrap; }
-  .hm-grid { display: flex; gap: 3px; }
-  .hm-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .hm-cell { width: 100%; aspect-ratio: 1 / 1; border-radius: 3px; background: var(--input-bg); transition: transform .15s, outline .15s; }
-  .hm-cell:hover { transform: scale(1.3); outline: 1px solid var(--c1); z-index: 2; position: relative; }
+  /* ---------- heatmap (GitHub-style fixed 53 x 7 grid) ---------- */
+  .heatmap {
+    --hm-cell: 11px; --hm-gap: 3px;
+    display: flex; gap: 8px; padding: 4px 0 6px;
+    overflow-x: auto; overflow-y: hidden;
+  }
+  .hm-days { display: flex; flex-direction: column; gap: var(--hm-gap); font-size: 10px; color: var(--dim2); flex: 0 0 auto; padding-top: 18px; }
+  .hm-days span { height: var(--hm-cell); line-height: var(--hm-cell); }
+  .hm-grid-wrap { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
+  .hm-months-row { display: flex; gap: var(--hm-gap); height: 14px; font-size: 10.5px; color: var(--dim2); width: max-content; }
+  .hm-months-row span { flex: 0 0 var(--hm-cell); width: var(--hm-cell); overflow: visible; white-space: nowrap; }
+  .hm-grid { display: flex; gap: var(--hm-gap); width: max-content; }
+  .hm-col { flex: 0 0 var(--hm-cell); width: var(--hm-cell); display: flex; flex-direction: column; gap: var(--hm-gap); }
+  .hm-cell { width: var(--hm-cell); height: var(--hm-cell); border-radius: 2px; background: var(--input-bg); transition: outline .15s; }
+  .hm-cell:hover { outline: 1px solid var(--c1); outline-offset: 1px; }
   .hm-cell.l1 { background: #0e4429; } .hm-cell.l2 { background: #006d32; } .hm-cell.l3 { background: #26a641; } .hm-cell.l4 { background: #39d353; } .hm-cell.l5 { background: #69f0ae; }
   body.light .hm-cell.l1 { background: #c6f6d5; } body.light .hm-cell.l2 { background: #9be9a8; } body.light .hm-cell.l3 { background: #40c463; } body.light .hm-cell.l4 { background: #30a14e; } body.light .hm-cell.l5 { background: #216e39; }
   .hm-legend { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim2); margin-top: 10px; justify-content: flex-end; }
-  .hm-legend .hm-cell { width: 13px; height: 13px; aspect-ratio: auto; flex: 0 0 auto; }
+  .hm-legend .hm-cell { width: 11px; height: 11px; flex: 0 0 11px; }
   .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--line); }  .seg button {
     border: 0; background: transparent; color: var(--dim); padding: 5px 12px; border-radius: 7px;
     font-size: 12px; cursor: pointer; font-family: inherit; transition: all .18s;
@@ -249,8 +253,9 @@
   .span-4 { grid-column: span 4; }
   @media (max-width: 1000px) { .span-8,.span-7,.span-6,.span-5,.span-4 { grid-column: span 12; } }
 
-  .bars { display: flex; align-items: flex-end; gap: 5px; height: 190px; padding: 8px 2px 0; }
-  .bar-wrap { flex: 1 1 0; min-width: 4px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; position: relative; cursor: pointer; }
+  .bars-scroll { overflow-x: auto; overflow-y: hidden; padding-top: 64px; margin-top: -64px; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 190px; padding: 0 2px; min-width: 100%; width: max-content; }
+  .bar-wrap { flex: 1 0 10px; width: 10px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; position: relative; cursor: pointer; }
   .bar {
     width: 100%; max-width: 34px; border-radius: 7px 7px 3px 3px;
     background: linear-gradient(180deg, var(--c1), var(--c2));
@@ -262,13 +267,14 @@
   .bar-wrap:hover .bar { filter: brightness(1.25); box-shadow: 0 0 22px rgba(110,231,255,.4); transform: scaleX(1.08); }
   .bar-wrap .tip {
     position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 6px);
+    display: none;
     background: #0c1018; border: 1px solid var(--line-strong); border-radius: 10px;
     padding: 7px 10px; font-size: 11.5px; white-space: nowrap; pointer-events: none;
     opacity: 0; transition: opacity .18s, transform .18s; z-index: 5;
     box-shadow: 0 10px 30px rgba(0,0,0,.6); color: #e8ecf4;
   }
   body.light .bar-wrap .tip { background: #fff; color: #101828; }
-  .bar-wrap:hover .tip { opacity: 1; transform: translate(-50%, 0); }
+  .bar-wrap:hover .tip { display: block; opacity: 1; transform: translate(-50%, 0); }
   .bar-wrap .x { font-size: 9.5px; color: var(--dim2); transform: rotate(-45deg); transform-origin: center; white-space: nowrap; margin-top: 2px; }
   .bar-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--dim); }
   .bar-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -303,11 +309,42 @@
   .tag.agy { background: rgba(139,123,255,.15); color: #6b5ae0; }
   .tag.cdx { background: rgba(94,230,168,.13); color: #1a9c63; }
   .tag.trae { background: rgba(255,143,107,.15); color: #c25a30; }
+  .tag.claude { background: rgba(255,209,102,.16); color: #9a7517; }
+  .tag.gemini { background: rgba(56,189,248,.15); color: #1c7fb0; }
+  .tag.opencode { background: rgba(244,114,182,.15); color: #b0467c; }
+  .tag.cline { background: rgba(167,139,250,.16); color: #6b5ae0; }
+  .tag.roo { background: rgba(52,211,153,.15); color: #15855a; }
+  .tag.kilo { background: rgba(251,146,60,.15); color: #b55c1f; }
+  .tag.continue { background: rgba(250,204,21,.16); color: #9a7b0d; }
+  .tag.workbuddy { background: rgba(34,211,238,.15); color: #0e84a0; }
+  .tag.qoder { background: rgba(249,115,22,.15); color: #b74f0f; }
   .tag.src { background: rgba(255,209,102,.15); color: #b98a1f; }
   body:not(.light) .tag.dsh { color: #8fe9ff; }
   body:not(.light) .tag.agy { color: #b6a8ff; }
   body:not(.light) .tag.cdx { color: #7cf0bd; }
   body:not(.light) .tag.trae { color: #ffb199; }
+  body:not(.light) .tag.claude { color: #ffe08a; }
+  body:not(.light) .tag.gemini { color: #8bdcff; }
+  body:not(.light) .tag.opencode { color: #ff9ec7; }
+  body:not(.light) .tag.cline { color: #c9bcff; }
+  body:not(.light) .tag.roo { color: #79edc0; }
+  body:not(.light) .tag.kilo { color: #ffb27a; }
+  body:not(.light) .tag.continue { color: #f7dd66; }
+  body:not(.light) .tag.workbuddy { color: #77e7f7; }
+  body:not(.light) .tag.qoder { color: #ffab6b; }
+
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .trend-wrap { overflow-x: auto; padding: 2px 0 4px; }
+  .trend-svg { display: block; width: 100%; min-width: 680px; height: auto; }
+  .trend-svg .trend-grid { stroke: var(--line); stroke-width: 1; }
+  .trend-svg .trend-axis { fill: var(--dim2); font-size: 10px; }
+  .trend-svg .trend-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .trend-svg .trend-dot { stroke: var(--panel-solid); stroke-width: 1; }
+  .trend-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--dim); }
+  .trend-legend .item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .trend-legend .item b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .trend-legend .item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+  .trend-empty { color: var(--dim2); font-size: 12px; padding: 28px 6px; text-align: center; }
   .mini-bar { height: 6px; border-radius: 4px; background: var(--input-bg); overflow: hidden; min-width: 60px; }
   .mini-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--c1), var(--c2)); transition: width 1s cubic-bezier(.22,1,.36,1); }
 
@@ -430,6 +467,17 @@
     <div class="field">日期
       <input type="date" id="fromDate"> <span>→</span> <input type="date" id="toDate">
     </div>
+    <div class="field">范围
+      <select id="rangePreset" title="快捷时间范围">
+        <option value="all">全部时间</option>
+        <option value="7">近 7 天</option>
+        <option value="30">近 30 天</option>
+        <option value="90">近 90 天</option>
+        <option value="365">近 1 年</option>
+        <option value="ytd">今年</option>
+        <option value="custom">自定义</option>
+      </select>
+    </div>
     <div class="chips" id="toolChips"></div>
     <div class="chips" id="sourceChips" style="display:none"></div>
     <div class="spacer"></div>
@@ -452,6 +500,7 @@
       <button data-grain="day" class="on">日</button>
       <button data-grain="week">周</button>
       <button data-grain="month">月</button>
+      <button data-grain="year">年</button>
     </div>
     <button class="btn" id="exportCsv" title="导出当前视图为 CSV">CSV</button>
     <button class="btn" id="exportJson" title="导出当前视图为 JSON">JSON</button>
@@ -469,8 +518,9 @@
   <main id="view"></main>
 
   <footer>
-    数据来自本机日志：<code>~/.dsh/sessions</code> · <code>~/.gemini/antigravity</code> · <code>~/.codex</code> · <code>Trae CN logs</code><br>
-    DSH 已按「唯一模型回复」去重；Token 口径为 input + output + cacheRead；费用按 DSH 钱包 CNY 与 Gemini 美元×汇率折算。全部数据只在本机处理，不上传。
+    数据来自本机日志：<code>~/.dsh/sessions</code> · <code>~/.gemini/antigravity</code> · <code>~/.codex</code> · <code>Trae CN logs</code> ·
+    <code>~/.claude/projects</code> · <code>~/.gemini/tmp</code> · <code>OpenCode</code> · <code>Cline / Roo Code / Kilo Code</code> · <code>Continue</code> · <code>WorkBuddy 积分</code><br>
+    Token 口径按各工具原始字段归一；费用按真实账单、钱包 CNY 与官方 API 参考价估算。全部数据只在本机处理，不上传。
   </footer>
 </div>
 
@@ -492,11 +542,33 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { data: null, tab: "overview", grain: "day", search: "", from: "", to: "", tools: new Set(), models: new Set(), sources: new Set(), isDemo: false, allTools: [], allModels: [], allSources: [],
+const state = { data: null, tab: "overview", grain: "day", search: "", from: "", to: "", rangePreset: "all", trendMetric: "total", heatEnd: "", tools: new Set(), models: new Set(), sources: new Set(), isDemo: false, allTools: [], allModels: [], allSources: [],
   sort: { models: { key: "total", dir: "desc" }, daily: { key: "date", dir: "desc" } } };
 const COLORS = ["#6ee7ff", "#8b7bff", "#ff8f6b", "#5ee6a8", "#ffd166", "#ff6b9d", "#a78bfa", "#38bdf8", "#fb923c", "#34d399", "#f472b6", "#facc15"];
-const TOOL_COLORS = { DSH: "#6ee7ff", Antigravity: "#8b7bff", Codex: "#5ee6a8", "Trae CN": "#ff8f6b" };
-const TOOL_LABELS = { DSH: "DSH", Antigravity: "Gemini (Antigravity)", Codex: "Codex (GPT)", "Trae CN": "Trae CN" };
+const TOOL_COLORS = {
+  DSH: "#6ee7ff", Antigravity: "#8b7bff", Codex: "#5ee6a8", "Trae CN": "#ff8f6b",
+  "Claude Code": "#ffd166", "Gemini CLI": "#38bdf8", OpenCode: "#f472b6",
+  Cline: "#a78bfa", "Roo Code": "#34d399", "Kilo Code": "#fb923c", Continue: "#eab308",
+  WorkBuddy: "#22d3ee", "WorkBuddy AI": "#2dd4bf", Qoder: "#f97316", "Qoder CN": "#fb7185",
+};
+const TOOL_LABELS = {
+  DSH: "DSH", Antigravity: "Gemini (Antigravity)", Codex: "Codex (GPT)", "Trae CN": "Trae CN",
+  "Claude Code": "Claude Code", "Gemini CLI": "Gemini CLI", OpenCode: "OpenCode",
+  Cline: "Cline", "Roo Code": "Roo Code", "Kilo Code": "Kilo Code", Continue: "Continue",
+  WorkBuddy: "WorkBuddy", "WorkBuddy AI": "WorkBuddy AI", Qoder: "Qoder", "Qoder CN": "Qoder CN",
+};
+const TOOL_TAG_CLASS = {
+  DSH: "dsh", Antigravity: "agy", Codex: "cdx", "Trae CN": "trae",
+  "Claude Code": "claude", "Gemini CLI": "gemini", OpenCode: "opencode",
+  Cline: "cline", "Roo Code": "roo", "Kilo Code": "kilo", Continue: "continue",
+  WorkBuddy: "workbuddy", "WorkBuddy AI": "workbuddy", Qoder: "qoder", "Qoder CN": "qoder",
+};
+function toolColor(tool) {
+  if (TOOL_COLORS[tool]) return TOOL_COLORS[tool];
+  let h = 0;
+  for (const ch of String(tool || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return COLORS[h % COLORS.length];
+}
 
 function fmt(n) {
   n = Number(n) || 0;
@@ -505,6 +577,25 @@ function fmt(n) {
   return n.toLocaleString("zh-CN");
 }
 function fmtFull(n) { return (Number(n) || 0).toLocaleString("zh-CN"); }
+function fmtCredits(n) {
+  return (Number(n) || 0).toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+function grainName(g = state.grain) {
+  return g === "day" ? "日" : g === "week" ? "周" : g === "month" ? "月" : "年";
+}
+function localYmd(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function parseYmd(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+function shiftYmd(ymd, days) {
+  const d = parseYmd(ymd);
+  d.setDate(d.getDate() + days);
+  return localYmd(d);
+}
 function fmtMoney(n) {
   n = Number(n) || 0;
   return "¥" + n.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -541,8 +632,8 @@ function countUp(el, to, suffix = "") {
 }
 
 function toolTag(tool) {
-  const cls = tool === "DSH" ? "dsh" : tool === "Antigravity" ? "agy" : tool === "Codex" ? "cdx" : "trae";
-  return `<span class="tag ${cls}"><i class="dot" style="background:${TOOL_COLORS[tool] || "#888"}"></i>${TOOL_LABELS[tool] || tool}</span>`;
+  const cls = TOOL_TAG_CLASS[tool] || "trae";
+  return `<span class="tag ${cls}"><i class="dot" style="background:${toolColor(tool)}"></i>${esc(TOOL_LABELS[tool] || tool)}</span>`;
 }
 
 /* ---------- demo data (shown when no local data file exists) ---------- */
@@ -619,9 +710,10 @@ function aggregate(rows) {
       byProvider: r.provider || r.tool,
     };
     for (const [g, k] of Object.entries(keys)) {
-      const cell = out[g][k] || (out[g][k] = { calls: 0, total: 0, input: 0, output: 0, cache: 0, costCNY: 0, costUSD: 0, est: 0 });
+      const cell = out[g][k] || (out[g][k] = { calls: 0, total: 0, input: 0, output: 0, cache: 0, costCNY: 0, costUSD: 0, credits: 0, est: 0 });
       cell.calls += r.calls; cell.total += r.total; cell.input += r.input; cell.output += r.output;
       cell.cache += r.cache; cell.costCNY += r.costCNY || 0; cell.costUSD += r.costUSD || 0;
+      cell.credits += r.credits || 0;
       if (r.costEst) cell.est += 1;
     }
   });
@@ -631,6 +723,7 @@ function aggregate(rows) {
 function grainKey(date) {
   if (!date || date === "?") return date || "?";
   if (state.grain === "day") return date;
+  if (state.grain === "year") return date.slice(0, 4);
   const d = new Date(date + "T00:00:00");
   if (state.grain === "month") return date.slice(0, 7);
   // ISO week
@@ -652,7 +745,7 @@ function render() {
   const grand = sum("total");
   countUp($("#grand"), grand);
   $("#grandSub").textContent =
-    `${rows.length} 条记录 · ${sum("calls").toLocaleString()} 次模型调用 · ${state.grain === "day" ? "按日" : state.grain === "week" ? "按周" : "按月"}汇总${rows.some(r => r.costEst) ? " · 费用含估算(≈)" : ""} · 生成于 ${d.generatedAt ? d.generatedAt.replace("T", " ").slice(0, 16) : "—"}`;
+    `${rows.length} 条记录 · ${sum("calls").toLocaleString()} 次模型调用 · 按${grainName()}汇总${rows.some(r => r.costEst) ? " · 费用含估算(≈)" : ""} · 生成于 ${d.generatedAt ? d.generatedAt.replace("T", " ").slice(0, 16) : "—"}`;
 
   const agg = aggregate(rows);
   const byTool = Object.entries(agg.byTool).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => b.total - a.total);
@@ -665,6 +758,9 @@ function render() {
     { k: "累计费用", v: (hasEst ? "≈" : "") + fmtMoneyShort(totalCny), raw: true, money: true },
     { k: "调用次数", v: fmt(sum("calls")), s: "" },
   ];
+  if (sum("credits") > 0) {
+    kpis.splice(4, 0, { k: "累计积分", v: fmtCredits(sum("credits")), raw: true });
+  }
   $("#kpis").innerHTML = kpis.map(x => `
     <div class="kpi">
       <div class="k">${esc(x.k)}</div>
@@ -675,7 +771,7 @@ function render() {
   const allTools = [...new Set((d.rows || []).map(r => r.tool))];
   if (allTools.join(",") !== state.allTools.join(",")) {
     state.allTools = allTools;
-    $("#toolChips").innerHTML = allTools.map(t => `<button class="chip" data-tool-chip="${esc(t)}"><i class="dot" style="background:${TOOL_COLORS[t] || "#888"}"></i>${esc(TOOL_LABELS[t] || t)}</button>`).join("");
+    $("#toolChips").innerHTML = allTools.map(t => `<button class="chip" data-tool-chip="${esc(t)}"><i class="dot" style="background:${toolColor(t)}"></i>${esc(TOOL_LABELS[t] || t)}</button>`).join("");
   }
   $$("[data-tool-chip]").forEach(el => {
     el.classList.toggle("on", state.tools.has(el.dataset.toolChip));
@@ -720,7 +816,7 @@ function renderModelPicker() {
   $("#mpList").innerHTML = items.map(x => `
     <label class="mp-item">
       <input type="checkbox" data-mp-model="${esc(x.model)}" ${state.models.has(x.model) ? "checked" : ""}>
-      <span class="dot" style="background:${TOOL_COLORS[x.tool] || "#888"}"></span>
+      <span class="dot" style="background:${toolColor(x.tool)}"></span>
       <span class="mnm" title="${esc(x.model)}">${esc(x.model)}</span>
       <span class="mtok">${fmt(x.total)}</span>
     </label>`).join("") || `<div style="padding:16px;text-align:center;color:var(--dim2);font-size:12px">没有匹配的模型</div>`;
@@ -766,12 +862,16 @@ function renderTab() {
   $$("[data-ws]").forEach(el => el.addEventListener("click", () => openWorkspace(el.dataset.ws)));
   $$("[data-tool]").forEach(el => el.addEventListener("click", () => openTool(el.dataset.tool)));
   $$("[data-model]").forEach(el => el.addEventListener("click", () => openModel(el.dataset.model)));
+  $$("#trendMetricSeg [data-trend-metric]").forEach(el => el.addEventListener("click", () => {
+    state.trendMetric = el.dataset.trendMetric;
+    renderTab();
+  }));
 }
 
 /* ---------- overview ---------- */
 function viewOverview(rows, agg) {
-  const byDate = Object.entries(agg.byDate).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => a.key < b.key ? -1 : 1);
-  const byTool = Object.entries(agg.byTool).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => b.total - a.total);
+  const byDate = Object.entries(agg.byDate).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => a.key < b.key ? -1 : 1);
+  const byTool = Object.entries(agg.byTool).map(([k, v]) => ({ key: k, ...v })).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
   const byModel = Object.entries(agg.byModel).map(([k, v]) => ({ key: k.split("\u0001"), ...v })).sort((a, b) => b.total - a.total);
   const maxDate = Math.max(1, ...byDate.map(x => x.total));
 
@@ -781,17 +881,18 @@ function viewOverview(rows, agg) {
     dayTool[k] = dayTool[k] || {};
     dayTool[k][r.tool] = (dayTool[k][r.tool] || 0) + r.total;
   });
-  const toolOrder = ["DSH", "Antigravity", "Codex", "Trae CN"];
+  const toolOrder = byTool.map(x => x.key);
+  const labelStep = Math.max(1, Math.ceil(byDate.length / 30));
 
-  const barsHtml = byDate.map(x => {
+  const barsHtml = byDate.map((x, i) => {
     const h = Math.max(2, (x.total / maxDate) * 100);
     const parts = toolOrder.filter(t => (dayTool[x.key] || {})[t]).map(t =>
-      `<i style="display:block;height:${((dayTool[x.key][t] || 0) / x.total) * 100}%;background:${TOOL_COLORS[t]}"></i>`
+      `<i style="display:block;height:${((dayTool[x.key][t] || 0) / x.total) * 100}%;background:${toolColor(t)}"></i>`
     ).join("");
     return `<div class="bar-wrap">
-      <div class="tip"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${x.calls.toLocaleString()} 次调用${x.costCNY ? `<br>${money(x)}` : ""}<br>${toolOrder.filter(t => dayTool[x.key] && dayTool[x.key][t]).map(t => `${TOOL_LABELS[t]} ${fmt(dayTool[x.key][t])}`).join("<br>")}</div>
+      <div class="tip"><b>${esc(x.key)}</b><br>${fmtFull(x.total)} token<br>${x.calls.toLocaleString()} 次调用${x.costCNY ? `<br>${money(x)}` : ""}<br>${toolOrder.filter(t => dayTool[x.key] && dayTool[x.key][t]).map(t => `${esc(TOOL_LABELS[t] || t)} ${fmt(dayTool[x.key][t])}`).join("<br>")}</div>
       <div class="bar" data-h="${h}">${parts}</div>
-      <div class="x">${esc(x.key.slice(5))}</div>
+      <div class="x">${i % labelStep === 0 ? esc(x.key.slice(5)) : ""}</div>
     </div>`;
   }).join("");
 
@@ -800,12 +901,12 @@ function viewOverview(rows, agg) {
   let offset = 0; const R = 70, C = 2 * Math.PI * R;
   const donutHtml = byTool.map((x, i) => {
     const len = (x.total / total) * C;
-    const el = `<circle r="${R}" cx="84" cy="84" stroke="${COLORS[i % COLORS.length]}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}" />`;
+    const el = `<circle r="${R}" cx="84" cy="84" stroke="${toolColor(x.key)}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}" />`;
     offset += len;
     return el;
   }).join("");
   const legendHtml = byTool.map((x, i) => `
-    <div class="row" data-tool="${esc(x.key)}"><i class="dot" style="background:${COLORS[i % COLORS.length]}"></i>
+    <div class="row" data-tool="${esc(x.key)}"><i class="dot" style="background:${toolColor(x.key)}"></i>
       <span class="nm">${esc(TOOL_LABELS[x.key] || x.key)}</span>
       <span class="vl">${fmt(x.total)} · ${(x.total / total * 100).toFixed(1)}%</span></div>`).join("");
 
@@ -832,18 +933,23 @@ function viewOverview(rows, agg) {
       <td style="width:110px"><div class="mini-bar"><i data-w="${(x.total / maxWs) * 100}"></i></div></td>
     </tr>`).join("");
 
+  const grainTitle = { day: "每日", week: "每周", month: "每月", year: "每年" }[state.grain] || "每日";
+  const grainUnit = { day: "天", week: "周", month: "月", year: "年" }[state.grain] || "天";
+
   return `
     <div class="grid">
       <section class="card span-12 reveal">
-        <h2>${state.grain === "day" ? "每日" : state.grain === "week" ? "每周" : "每月"} Token 用量</h2>
-        <div class="hint">按日期升序 · 按工具堆叠 · 共 ${byDate.length} 个${state.grain === "day" ? "天" : state.grain === "week" ? "周" : "月"}</div>
-        <div class="bars">${barsHtml}</div>
+        <h2>${grainTitle} Token 用量</h2>
+        <div class="hint">按日期升序 · 按工具堆叠 · 共 ${byDate.length} 个${grainUnit}</div>
+        <div class="bars-scroll"><div class="bars">${barsHtml}</div></div>
         <div class="bar-legend">
-          ${byTool.map((x, i) => `<span><i class="dot" style="background:${COLORS[i % COLORS.length]}"></i>${esc(TOOL_LABELS[x.key] || x.key)} ${fmt(x.total)}</span>`).join("")}
+          ${byTool.map((x, i) => `<span><i class="dot" style="background:${toolColor(x.key)}"></i>${esc(TOOL_LABELS[x.key] || x.key)} ${fmt(x.total)}</span>`).join("")}
         </div>
       </section>
 
       ${heatmapHtml(rows)}
+
+      ${modelTrendHtml(rows)}
 
       <section class="card span-5 reveal">
         <h2>工具占比</h2>
@@ -1028,7 +1134,7 @@ function openWorkspace(ws) {
     ${top(byTool).map(([t, v]) => `<div class="drow"><span class="nm">${toolTag(t)}</span><span class="bar-mini"><i style="width:${(v / tot) * 100}%"></i></span><span class="vl">${fmt(v)} · ${(v / tot * 100).toFixed(1)}%</span></div>`).join("")}
     <div class="dsec">模型拆分</div>
     ${top(byModel).map(([m, v]) => `<div class="drow"><span class="nm">${esc(m)}</span><span class="bar-mini"><i style="width:${(v / mm) * 100}%"></i></span><span class="vl">${fmt(v)}</span></div>`).join("")}
-    <div class="dsec">按${state.grain === "day" ? "日期" : state.grain === "week" ? "周" : "月"}</div>
+    <div class="dsec">按${grainName()}</div>
     ${top(byDate).map(([dt, v]) => `<div class="drow"><span class="nm">${esc(dt)}</span><span class="bar-mini"><i style="width:${(v / dm) * 100}%"></i></span><span class="vl">${fmt(v)}</span></div>`).join("")}
   `);
 }
@@ -1085,7 +1191,7 @@ function openModel(model) {
     </div>
     <div class="dsec">项目拆分</div>
     ${top(byWs).map(([w, v]) => `<div class="drow"><span class="nm">${esc(w)}</span><span class="bar-mini"><i style="width:${(v / wm) * 100}%"></i></span><span class="vl">${fmt(v)}</span></div>`).join("")}
-    <div class="dsec">按${state.grain === "day" ? "日期" : state.grain === "week" ? "周" : "月"}</div>
+    <div class="dsec">按${grainName()}</div>
     ${top(byDate).map(([dt, v]) => `<div class="drow"><span class="nm">${esc(dt)}</span><span class="bar-mini"><i style="width:${(v / dm) * 100}%"></i></span><span class="vl">${fmt(v)}</span></div>`).join("")}
   `);
 }
@@ -1108,7 +1214,7 @@ function csvEscape(v) {
 
 $("#exportCsv").addEventListener("click", () => {
   const rows = filteredRows();
-  const head = ["date", "tool", "workspace", "model", "provider", "source", "calls", "total", "input", "output", "cache", "costCNY", "costUSD"];
+  const head = ["date", "tool", "workspace", "model", "provider", "source", "calls", "total", "input", "output", "cache", "costCNY", "costUSD", "credits", "costEst"];
   const lines = [head.join(",")];
   rows.forEach(r => lines.push(head.map(h => csvEscape(r[h])).join(",")));
   download("token-ledger.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
@@ -1148,7 +1254,7 @@ $("#mpAll").addEventListener("click", () => {
 $("#mpNone").addEventListener("click", () => { state.models.clear(); render(); });
 document.addEventListener("click", e => {
   if (e.target && e.target.matches("[data-clear-models]")) { state.models.clear(); render(); }
-  if (e.target && e.target.matches("[data-clear-dates]")) { state.from = ""; state.to = ""; $("#fromDate").value = ""; $("#toDate").value = ""; render(); }
+  if (e.target && e.target.matches("[data-clear-dates]")) { state.from = ""; state.to = ""; state.rangePreset = "all"; $("#fromDate").value = ""; $("#toDate").value = ""; $("#rangePreset").value = "all"; render(); }
 });
 
 $("#importBtn").addEventListener("click", () => $("#importFile").click());
@@ -1172,14 +1278,59 @@ $("#importFile").addEventListener("change", async e => {
   }
 });
 
+function dataDateBounds() {
+  const dates = ((state.data && state.data.rows) || [])
+    .map(r => r.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  return { min: dates[0] || "", max: dates[dates.length - 1] || "" };
+}
+
+function applyRangePreset(key) {
+  state.rangePreset = key;
+  const { min, max } = dataDateBounds();
+  if (!max) return;
+  if (key === "all") {
+    state.from = ""; state.to = "";
+  } else if (key === "ytd") {
+    state.from = max.slice(0, 4) + "-01-01"; state.to = max;
+  } else if (["7", "30", "90", "365"].includes(key)) {
+    state.to = max; state.from = shiftYmd(max, -(Number(key) - 1));
+  } else if (key === "custom") {
+    if (!state.from && !state.to) { state.from = min; state.to = max; }
+  } else {
+    return;
+  }
+  $("#fromDate").value = state.from;
+  $("#toDate").value = state.to;
+  const sel = $("#rangePreset");
+  if (sel) sel.value = key;
+}
+
+function syncDataBounds() {
+  const bounds = dataDateBounds();
+  state.heatEnd = bounds.max;
+  const f = $("#fromDate"), t = $("#toDate");
+  if (f) { f.min = bounds.min; f.max = bounds.max; }
+  if (t) { t.min = bounds.min; t.max = bounds.max; }
+  if (state.rangePreset !== "custom") {
+    applyRangePreset(state.rangePreset);
+  } else {
+    if (f) f.value = state.from;
+    if (t) t.value = state.to;
+    const sel = $("#rangePreset");
+    if (sel) sel.value = "custom";
+  }
+  if (state.data && state.data.hasCredits) state.trendMetric = "credits";
+}
+
 /* ---------- filters ---------- */
 let searchTimer = null;
 $("#search").addEventListener("input", e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => { state.search = e.target.value.trim(); render(); }, 220);
 });
-$("#fromDate").addEventListener("change", e => { state.from = e.target.value; render(); });
-$("#toDate").addEventListener("change", e => { state.to = e.target.value; render(); });
+$("#fromDate").addEventListener("change", e => { state.from = e.target.value; state.rangePreset = "custom"; $("#rangePreset").value = "custom"; render(); });
+$("#toDate").addEventListener("change", e => { state.to = e.target.value; state.rangePreset = "custom"; $("#rangePreset").value = "custom"; render(); });
+$("#rangePreset").addEventListener("change", e => { applyRangePreset(e.target.value); render(); });
 $("#toolChips").addEventListener("click", e => {
   const chip = e.target.closest("[data-tool-chip]");
   if (!chip) return;
@@ -1219,6 +1370,7 @@ async function load() {
     const res = await fetch("/data/token-data.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     state.data = await res.json();
+    syncDataBounds();
     state.isDemo = false;
     $("#demoBanner").classList.remove("show");
     $("#stamp").textContent = "数据生成于 " + (state.data.generatedAt || "—").replace("T", " ").slice(0, 16);
@@ -1226,6 +1378,7 @@ async function load() {
   } catch (e) {
     // no local data -> show built-in demo so the UI can be previewed
     state.data = demoData();
+    syncDataBounds();
     state.isDemo = true;
     $("#demoBanner").classList.add("show");
     $("#stamp").textContent = "演示数据";
@@ -1274,22 +1427,125 @@ document.addEventListener("click", e => {
   }
 });
 
+/* ---------- model usage / 积分 trend ---------- */
+function modelTrendHtml(rows) {
+  const creditsAvailable = rows.some(r => (r.credits || 0) > 0);
+  const metric = state.trendMetric === "credits" && creditsAvailable ? "credits" : "total";
+  const metricLabel = metric === "credits" ? "积分" : "Token";
+  const byModel = new Map();
+  rows.forEach(r => {
+    const val = Number(metric === "credits" ? (r.credits || 0) : (r.total || 0));
+    if (!val) return;
+    const name = r.model || "unknown";
+    const cur = byModel.get(name) || { model: name, total: 0 };
+    cur.total += val;
+    byModel.set(name, cur);
+  });
+  const top = [...byModel.values()].sort((a, b) => b.total - a.total).slice(0, 8);
+  const keys = [...new Set(rows.map(r => grainKey(r.date)).filter(k => k && k !== "?"))].sort();
+  const keyIndex = new Map(keys.map((k, i) => [k, i]));
+  const series = top.map((m, i) => {
+    const vals = new Array(keys.length).fill(0);
+    rows.forEach(r => {
+      if ((r.model || "unknown") !== m.model) return;
+      const v = Number(metric === "credits" ? (r.credits || 0) : (r.total || 0));
+      if (!v) return;
+      const idx = keyIndex.get(grainKey(r.date));
+      if (idx !== undefined) vals[idx] += v;
+    });
+    return { ...m, vals, color: COLORS[i % COLORS.length] };
+  });
+  const metricToggle = creditsAvailable ? `<div class="seg" id="trendMetricSeg">
+      <button data-trend-metric="total" class="${metric === "total" ? "on" : ""}">Token</button>
+      <button data-trend-metric="credits" class="${metric === "credits" ? "on" : ""}">积分</button>
+    </div>` : "";
+  const title = metric === "credits" ? "模型积分使用趋势" : "模型积分 / Token 使用趋势";
+  const hint = `按${grainName()}聚合 · Top 8 模型 · 共 ${keys.length} 个周期 · 单位 ${metricLabel}${creditsAvailable ? "" : " · 暂无积分明细"}`;
+  if (!top.length || !keys.length) {
+    return `<section class="card span-12 reveal">
+      <div class="card-head"><div><h2>${title}</h2><div class="hint">${hint}</div></div>${metricToggle}</div>
+      <div class="trend-empty">当前筛选下没有可展示的模型${metricLabel}数据</div>
+    </section>`;
+  }
+
+  const W = 1000, H = 260, L = 62, R = 18, T = 18, B = 38;
+  const plotW = W - L - R, plotH = H - T - B;
+  const maxVal = Math.max(1, ...series.flatMap(s => s.vals));
+  const xAt = i => keys.length === 1 ? L + plotW / 2 : L + (i / (keys.length - 1)) * plotW;
+  const yAt = v => T + plotH - (v / maxVal) * plotH;
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
+    const y = T + plotH - f * plotH;
+    const label = metric === "credits" ? fmtCredits(maxVal * f) : fmt(maxVal * f);
+    return `<line class="trend-grid" x1="${L}" y1="${y}" x2="${W - R}" y2="${y}"></line>
+      <text class="trend-axis" x="${L - 8}" y="${y + 3}" text-anchor="end">${label}</text>`;
+  }).join("");
+  const xStep = Math.max(1, Math.ceil(keys.length / 8));
+  const xLabels = keys.map((k, i) => {
+    if (i % xStep !== 0 && i !== keys.length - 1) return "";
+    const label = k.length > 7 ? k.slice(2) : k;
+    return `<text class="trend-axis" x="${xAt(i)}" y="${H - 12}" text-anchor="middle">${esc(label)}</text>`;
+  }).join("");
+  const paths = series.map(s => {
+    const pts = s.vals.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+    const dots = keys.length <= 80
+      ? s.vals.map((v, i) => `<circle class="trend-dot" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.5" fill="${s.color}"><title>${esc(s.model)} · ${esc(keys[i])} · ${metric === "credits" ? fmtCredits(v) : fmt(v)} ${metricLabel}</title></circle>`).join("")
+      : "";
+    return `<polyline class="trend-line" stroke="${s.color}" points="${pts}"><title>${esc(s.model)}</title></polyline>${dots}`;
+  }).join("");
+  const legend = series.map(s => `<span class="item"><i class="dot" style="background:${s.color}"></i><span title="${esc(s.model)}">${esc(s.model)}</span><b>${metric === "credits" ? fmtCredits(s.total) : fmt(s.total)}</b></span>`).join("");
+
+  return `<section class="card span-12 reveal">
+    <div class="card-head">
+      <div><h2>${title}</h2><div class="hint">${hint}</div></div>
+      ${metricToggle}
+    </div>
+    <div class="trend-wrap">
+      <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">
+        ${gridLines}
+        ${xLabels}
+        ${paths}
+      </svg>
+    </div>
+    <div class="trend-legend">${legend}</div>
+  </section>`;
+}
+
 /* ---------- contribution heatmap ---------- */
 function heatmapHtml(rows) {
   const byDay = {};
-  rows.forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + r.total; });
-  const days = Object.keys(byDay).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-  if (!days.length) return "";
-  const end = new Date(days[days.length - 1] + "T00:00:00");
-  const minDate = new Date(days[0] + "T00:00:00");
-  let start = new Date(minDate); start.setDate(start.getDate() - start.getDay());
-  // show at most 53 weeks, aligned to Sunday
-  const earliestAllowed = new Date(end); earliestAllowed.setDate(earliestAllowed.getDate() - 52 * 7);
-  if (start < earliestAllowed) { start = new Date(earliestAllowed); start.setDate(start.getDate() - start.getDay()); }
-  const totalDays = Math.round((end - start) / 86400000);
-  const weeks = Math.ceil((totalDays + 1) / 7);
-  let max = 1;
-  Object.values(byDay).forEach(v => { if (v > max) max = v; });
+  rows.forEach(r => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(r.date)) byDay[r.date] = (byDay[r.date] || 0) + (r.total || 0);
+  });
+  const days = Object.keys(byDay).sort();
+  const globalDays = ((state.data && state.data.rows) || [])
+    .map(r => r.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  const endKey = days.length ? days[days.length - 1] : (state.heatEnd || globalDays[globalDays.length - 1] || localYmd(new Date()));
+  const end = parseYmd(endKey) || new Date();
+  const endWeek = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+  endWeek.setDate(endWeek.getDate() - endWeek.getDay());
+  const start = new Date(endWeek);
+  start.setDate(start.getDate() - 52 * 7);
+
+  // Always render exactly 53 weeks x 7 days, like GitHub's contribution graph.
+  const grid = [];
+  let max = 1, windowTotal = 0, windowDays = 0;
+  for (let w = 0; w < 53; w++) {
+    const col = [];
+    for (let d = 0; d < 7; d++) {
+      const dt = new Date(start);
+      dt.setDate(start.getDate() + w * 7 + d);
+      const key = localYmd(dt);
+      const val = byDay[key] || 0;
+      const future = dt > end;
+      if (!future && val > 0) {
+        windowDays += 1;
+        windowTotal += val;
+        if (val > max) max = val;
+      }
+      col.push({ key, val, future });
+    }
+    grid.push(col);
+  }
 
   const level = v => {
     if (!v) return 0;
@@ -1301,37 +1557,34 @@ function heatmapHtml(rows) {
     return 1;
   };
 
-  const cols = [];
-  for (let w = 0; w < weeks; w++) {
-    const col = [];
-    for (let d = 0; d < 7; d++) {
-      const dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d);
-      const key = dt.toISOString().slice(0, 10);
-      const val = byDay[key] || 0;
-      const lvl = level(val);
-      const inRange = dt <= end;
-      col.push(`<div class="hm-cell${inRange && val > 0 ? " l" + lvl : ""}" title="${key} · ${fmt(val)} token"></div>`);
-    }
-    cols.push(`<div class="hm-col">${col.join("")}</div>`);
-  }
+  const cols = grid.map(col => {
+    const cells = col.map(c => {
+      const cls = !c.future && c.val > 0 ? " l" + level(c.val) : "";
+      const title = c.future ? "" : `${c.key} · ${fmt(c.val)} token`;
+      return `<div class="hm-cell${cls}" title="${title}"></div>`;
+    }).join("");
+    return `<div class="hm-col">${cells}</div>`;
+  });
 
-  // month labels: one per column, shown when the month changes
   const monthsRow = [];
   let lastMonth = -1;
-  for (let w = 0; w < weeks; w++) {
-    const dt = new Date(start); dt.setDate(start.getDate() + w * 7);
+  for (let w = 0; w < 53; w++) {
+    const dt = new Date(start);
+    dt.setDate(start.getDate() + w * 7);
     const m = dt.getMonth();
-    if (m !== lastMonth) { monthsRow.push(`<span>${m + 1}月</span>`); lastMonth = m; }
-    else monthsRow.push(`<span></span>`);
+    monthsRow.push(`<span>${m !== lastMonth ? (m + 1) + "月" : ""}</span>`);
+    lastMonth = m;
   }
 
-  const total = Object.values(byDay).reduce((a, b) => a + b, 0);
+  const windowHint = windowDays
+    ? `${windowDays} 天有记录 · 累计 ${fmt(windowTotal)}`
+    : "当前筛选在该时间窗内无记录";
   return `
     <section class="card span-12 reveal">
       <h2>Token 贡献热力图</h2>
-      <div class="hint">按天统计 Token 用量 · 共 ${days.length} 天有记录 · 累计 ${fmt(total)} · 悬停查看当天</div>
+      <div class="hint">GitHub 风格固定 53 周 × 7 天 · ${localYmd(start)} → ${localYmd(end)} · ${windowHint} · 悬停查看当天</div>
       <div class="heatmap">
-        <div class="hm-days"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="hm-days"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span></div>
         <div class="hm-grid-wrap">
           <div class="hm-months-row">${monthsRow.join("")}</div>
           <div class="hm-grid">${cols.join("")}</div>
