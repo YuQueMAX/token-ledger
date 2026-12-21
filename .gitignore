@@ -1,0 +1,11 @@
+# Local generated data — never commit personal usage
+data/
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.playwright-cli/

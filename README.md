@@ -1,0 +1,153 @@
+# Token Ledger
+
+A local, offline-friendly **AI usage dashboard** that aggregates token consumption and cost across multiple AI coding assistants on your own machine.
+
+It reads local logs (no network, no telemetry, nothing uploaded), deduplicates repeated records, and renders an animated web UI with per-day / per-model / per-project breakdowns and a click-to-inspect detail drawer.
+
+> Inspired by [ccusage](https://github.com/ccusage/ccusage) and [Claude Code Usage Monitor](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor), but with a browser UI and multi-tool support.
+
+---
+
+## Features
+
+- **Multi-source aggregation** — scans logs from several assistants in one pass
+- **Automatic deduplication** — repeated / replayed records are counted once
+- **Animated web dashboard** — daily bar chart, tool donut, model ranking, project cards
+- **Click-to-inspect** — open any project / model / tool for a detail drawer
+- **Time grain** — day / week / month aggregation
+- **Filters** — date range, free-text search, per-tool chips
+- **Export** — CSV / JSON of the current filtered view
+- **Light & dark theme**
+- **Cost tracking** — per-model CNY costs plus USD costs converted with the recorded exchange rate
+- **Zero dependencies beyond Python's stdlib** (+ `zstandard` for compressed logs)
+- **Demo mode** — shows sample data automatically when no local data exists yet
+
+---
+
+## Supported sources
+
+| Source | Local data location | Notes |
+|---|---|---|
+| **DSH** (the coding assistant) | `~/.dsh/sessions/**/session.v4.jsonl.zstd` | zstd-compressed JSONL; deduplicated by unique model reply; cost from `~/.dsh/.dshw-usage.json` |
+| **Antigravity (Gemini)** | `~/.gemini/antigravity/pricing_ledger_v1.json` + `conversation_summaries.db` | per-call token usage and cost; workspace attribution via SQLite |
+| **Codex (GPT)** | `~/.codex/sessions/**/*.jsonl` and `~/.codex/archived_sessions/**/*.jsonl` | `token_usage_record` events |
+| **Trae CN** | `%APPDATA%/Trae CN/logs/*/Modular/ai-agent_*_stdout.log` | real `TokenUsageEvent` lines only |
+
+Sources whose data directory does not exist are simply skipped — the tool works on a machine that only has one of them.
+
+> **Privacy**: everything is processed locally. The `data/` directory (your real usage) is git-ignored and never committed. Only the built-in synthetic demo data ships with the repo.
+
+---
+
+## Requirements
+
+- Python 3.9+
+- `zstandard` (only needed for the DSH source)
+
+```bash
+pip install zstandard
+```
+
+The dashboard UI itself has no build step and no third-party JavaScript.
+
+---
+
+## Quick start
+
+```bash
+# 1. (optional) install the only dependency
+pip install zstandard
+
+# 2. scan local logs -> data/token-data.json
+python collect.py
+
+# 3. start the local dashboard
+python serve.py --open
+#    -> http://127.0.0.1:8792/
+```
+
+If you run `serve.py` without a data file, it collects first automatically. If the UI opens with no data at all, it falls back to built-in **demo data** so you can preview the interface.
+
+### Commands
+
+```bash
+python collect.py            # scan all sources and write data/token-data.json
+python collect.py -q         # quiet mode
+python serve.py              # http://127.0.0.1:8792
+python serve.py --port 9000  # custom port
+python serve.py --open       # open the browser automatically
+```
+
+### API
+
+| Route | Description |
+|---|---|
+| `GET /` | Dashboard UI |
+| `GET /data/token-data.json` | Aggregated data |
+| `GET /api/status` | `{ok, generatedAt, total, rows}` |
+| `GET /api/refresh` | Re-run the collector and return the new total |
+
+---
+
+## Project layout
+
+```
+token-ledger/
+├── collect.py          # log scanner -> data/token-data.json
+├── serve.py            # tiny local HTTP server + refresh API
+├── index.html          # single-file dashboard UI (no build step)
+├── data/               # generated output (git-ignored)
+└── LICENSE
+```
+
+### Data model
+
+`data/token-data.json` is a compact, self-contained snapshot:
+
+```jsonc
+{
+  "generatedAt": "2026-01-01T12:00:00+08:00",
+  "usdToCny": 6.72,
+  "rows": [
+    {
+      "date": "2026-01-01",
+      "tool": "DSH",
+      "workspace": "my-project",
+      "model": "some-model",
+      "provider": "some-provider",
+      "calls": 12,
+      "total": 1234567,   // input + output + cacheRead
+      "input": 1000,
+      "output": 500,
+      "cache": 1233067,
+      "costCNY": 0.12,
+      "costUSD": 0.0
+    }
+  ],
+  "summary": { "byDate": [], "byTool": [], "byWorkspace": [], "byModel": [], "byProvider": [] },
+  "wallet": { /* optional cost ledger */ }
+}
+```
+
+### How token totals are computed
+
+- **DSH**: `totalTokens = inputTokens + outputTokens + cacheReadTokens`
+- **Antigravity**: `totalTokens` from the ledger
+- **Codex**: `input_tokens + output_tokens + cached_input_tokens` (Codex's own `total_tokens` excludes cache reads)
+- **Trae**: `total_tokens` from the log line
+
+### How costs are computed
+
+- **DSH**: the wallet ledger stores CNY cost per `(day, model)` with no project/provider. The cost of each model is distributed across that model's rows proportionally to token counts, so the **per-model and total figures are exact** while per-project values are estimates.
+- **Antigravity**: per-call USD cost from the ledger, converted to CNY with the exchange rate recorded by Antigravity (`exchangeRateToCNY`, fallback `6.72`).
+- **Codex / Trae**: no local billing data → shown as `—`.
+
+---
+
+## Extending
+
+To add a new source, implement a `collect_<name>(log)` function in `collect.py` that returns cells keyed by `(day, workspace, model)` with `[calls, total, input, output, cache, ...]`, and append them to `rows` in `build()`.
+
+## License
+
+[MIT Non-Commercial](LICENSE) — free to use, modify and share; **not for commercial use** without permission.
