@@ -9,3 +9,6 @@ venv/
 .DS_Store
 Thumbs.db
 .playwright-cli/
+
+# Local handover doc (contains real usage numbers)
+对接文档.md
