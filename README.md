@@ -4,7 +4,7 @@
 
 A local, offline-friendly **AI usage dashboard** that aggregates token consumption and cost across multiple AI coding assistants on your own machine.
 
-[![License: MIT-NC](https://img.shields.io/badge/License-MIT--NC-orange.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 
 It reads local logs (no network, no telemetry, nothing uploaded), deduplicates repeated records, and renders an animated web UI with per-day / per-model / per-project breakdowns and a click-to-inspect detail drawer.
 
@@ -254,4 +254,4 @@ To add a new source, implement a `collect_<name>(log)` function in `collect.py` 
 
 ## License
 
-[**MIT-NC** (MIT License with Non-Commercial Restriction)](LICENSE) — free to use, modify and share; **not for commercial use** without permission from the copyright holder.
+[**MITNC-1.0** (`LicenseRef-MITNC-1.0`, MIT + NO CLAUDE)](LICENSE) — free to use, modify, and distribute, subject to the Section 2 NO CLAUDE exclusion.

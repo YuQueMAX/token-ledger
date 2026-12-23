@@ -4,7 +4,7 @@
 
 一个本地运行、离线友好的 **AI 用量看板**，用于汇总本机上多个 AI 编程助手的 Token 消耗与费用。
 
-[![License: MIT-NC](https://img.shields.io/badge/License-MIT--NC-orange.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 
 它仅读取本地日志（无网络请求、无遥测、不上传任何数据），自动对重复记录去重，并提供带动画效果的 Web 界面，支持按天 / 模型 / 项目维度查看明细及点击抽屉详情。
 
@@ -164,4 +164,4 @@ token-ledger/
 
 ## 开源协议
 
-[**MIT-NC**（MIT + 非商用限制）](LICENSE) — 仅限个人学习与非商业用途，未经版权持有人书面许可禁止用于任何商业目的。
+本项目采用 [**MITNC-1.0**（`LicenseRef-MITNC-1.0`，MIT + NO CLAUDE）](LICENSE) 协议，可自由使用、修改与分发（须遵守第 2 条 NO CLAUDE 排除条款）。
