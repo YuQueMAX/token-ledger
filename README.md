@@ -1,5 +1,7 @@
 # Token Ledger
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 A local, offline-friendly **AI usage dashboard** that aggregates token consumption and cost across multiple AI coding assistants on your own machine.
 
 [![License: MIT-NC](https://img.shields.io/badge/License-MIT--NC-orange.svg)](LICENSE)
@@ -19,7 +21,7 @@ It reads local logs (no network, no telemetry, nothing uploaded), deduplicates r
 - **Automatic deduplication** — repeated / replayed records are counted once
 - **Animated web dashboard** — daily bar chart, tool donut, model ranking, project cards
 - **Fixed GitHub-style heatmap** — always 53 weeks × 7 days with fixed 16px cells (scrolls instead of stretching on small screens)
-- **Model usage / fee / 积分 trend** — interactive top-8 model lines or total overview, Token / 费用 / 积分 metric switching, per-period hover tooltip, and fullscreen mode; automatically uses WorkBuddy credit data when present
+- **Model usage / fee / credits trend** — interactive top-8 model lines or total overview, Token / Cost / Credits metric switching, per-period hover tooltip, and fullscreen mode; automatically uses WorkBuddy credit data when present
 - **Click-to-inspect** — open any project / model / tool for a detail drawer
 - **Filters** — date range, free-text search, per-tool chips, model multi-select, source chips
 - **Export** — CSV / JSON of the current filtered view (includes `credits` and `costEst`)
@@ -43,7 +45,7 @@ It reads local logs (no network, no telemetry, nothing uploaded), deduplicates r
 | **OpenCode** | `~/.local/share/opencode/opencode.db` and `storage/message/**/*.json` (or `OPENCODE_DATA_DIR`) | reads SQLite + legacy JSON stores read-only; provider-computed `cost` is used |
 | **Cline / Roo Code / Kilo Code** | VS Code-family `User/globalStorage/<extension>/tasks/<task>/ui_messages.json` | reads each `api_req_started` payload; also checks Cursor, Windsurf, Trae and other VS Code-family hosts |
 | **Continue** | `~/.continue/sessions/*.json` (or `CONTINUE_GLOBAL_DIR`) | session aggregate or per-history `usage` |
-| **WorkBuddy** | `~/.wb-switch/official_usage_cache.json` | daily 积分 usage (no token transcript); import/export also supports an optional `credits` column |
+| **WorkBuddy** | `~/.wb-switch/official_usage_cache.json` | daily credits usage (no token transcript); import/export also supports an optional `credits` column |
 
 Sources whose data directory does not exist are simply skipped — the tool works on a machine that only has some of them.
 
@@ -113,11 +115,11 @@ python collect.py --import other-machine.csv --source "work-pc"
 python collect.py --list-imports
 ```
 
-or use the **导入** button in the toolbar (multipart upload, `source` defaults to the file name).
+or use the **Import** button in the toolbar (multipart upload, `source` defaults to the file name).
 
 CSV exports use the columns
 `date,tool,workspace,model,provider,source,calls,total,input,output,cache,costCNY,costUSD,credits,costEst`.
-The `credits` and `costEst` columns are optional on import; older CSV/JSON files remain compatible. `credits` is used by the 积分 trend / KPI when present.
+The `credits` and `costEst` columns are optional on import; older CSV/JSON files remain compatible. `credits` is used by the credits trend / KPI when present.
 
 **How duplicates are avoided**
 
@@ -131,7 +133,7 @@ The importer keeps the **maximum** value of each numeric field per key:
 - Local scans are stored as source `local`; imported files live in
   `data/imports/<source>.csv` (or `.json`) and are re-merged on every rebuild.
 
-The dashboard shows a **来源** column and source filter chips when imports exist.
+The dashboard shows a **Source** column and source filter chips when imports exist.
 
 ---
 
@@ -172,7 +174,7 @@ token-ledger/
       "cache": 1233067,
       "costCNY": 0.12,
       "costUSD": 0.0,
-      "credits": 0,       // optional 积分 (WorkBuddy / import)
+      "credits": 0,       // optional credits (WorkBuddy / import)
       "costEst": true     // optional, true when the cost is an estimate
     }
   ],
@@ -192,7 +194,7 @@ token-ledger/
 - **OpenCode**: `tokens.total` when present (fallback: input + output + reasoning + cache read + cache write).
 - **Cline / Roo Code / Kilo Code**: `tokensIn + tokensOut + cacheReads + cacheWrites`.
 - **Continue**: `promptTokens + completionTokens`; `cachedTokens` is a subset of prompt tokens.
-- **WorkBuddy credits**: no token transcript; daily 积分 is stored in `credits`, while token fields stay 0.
+- **WorkBuddy credits**: no token transcript; daily credits are stored in `credits`, while token fields stay 0.
 
 ### How costs are computed
 
@@ -203,7 +205,7 @@ token-ledger/
 - **Gemini CLI**: calculated from Google list prices (`GEMINI_PRICES`, input / output / cache read); thinking tokens are billed at the output rate; source: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing).
 - **OpenCode / Cline / Roo Code / Kilo Code**: use a positive USD `cost` supplied by the tool when present, otherwise the generic estimator fills it.
 - **Continue**: no local cost → generic estimator fills it when a price is known.
-- **Trae / WorkBuddy credits**: no local billing data → shown as `—` (WorkBuddy 积分 is shown separately in `credits`).
+- **Trae / WorkBuddy credits**: no local billing data → shown as `—` (WorkBuddy credits are shown separately in `credits`).
 
 ### Estimating costs for imported / unpriced rows
 
@@ -234,15 +236,15 @@ Models that are still unknown (e.g. `codex-auto-review`, `gemini-4-neon`,
 `GPT-OSS 120B`) stay unpriced and show `—`.
 
 > Estimates are API-equivalent references, not subscription invoices:
-> Qoder bills by Credits and WorkBuddy by 积分, and Codex runs on a ChatGPT plan.
+> Qoder bills by Credits and WorkBuddy by credits, and Codex runs on a ChatGPT plan.
 
 ---
 
 ## Dashboard visualizations
 
 - **Token contribution heatmap** — fixed GitHub-style 53 columns × 7 rows (371 cells, 16px each). The grid never stretches or shrinks with the amount of data; narrow screens scroll it horizontally. It always covers the 53 weeks ending at the latest filtered date.
-- **Model / total trend chart** — metric switch for Token / 费用 / 积分, view switch for 分模型 (Top 8) / 总量; Token consumption + token overview, model cost + total cost are four combinations of those controls. Hovering shows the exact period values (plus total), and the chart supports fullscreen mode.
-- **Long history controls** — quick preset ranges (7d / 30d / 90d / 1y / YTD / all), date inputs, and day / week / month / year grain. The token bar chart is capped to a readable window (1 month / 3 months / 6 months) and has a 总量 mode that hides date labels; it scrolls instead of crushing bars when needed.
+- **Model / total trend chart** — metric switch for Token / Cost / Credits, view switch for By Model (Top 8) / Total. Hovering shows the exact period values (plus total), and the chart supports fullscreen mode.
+- **Long history controls** — quick preset ranges (7d / 30d / 90d / 1y / YTD / all), date inputs, and day / week / month / year grain. The token bar chart is capped to a readable window (1 month / 3 months / 6 months) and has a Total mode that hides date labels; it scrolls instead of crushing bars when needed.
 
 ---
 
