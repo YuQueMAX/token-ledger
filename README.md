@@ -68,19 +68,13 @@ The dashboard UI itself has no build step and no third-party JavaScript.
 
 ## Quick start
 
+With Python 3.9 or later installed, run this command from the project directory. The server scans local logs on first launch if no ledger exists.
+
 ```bash
-# 1. (optional) install the only dependency
-pip install zstandard
-
-# 2. scan local logs -> data/token-data.json
-python collect.py
-
-# 3. start the local dashboard
 python serve.py --open
-#    -> http://127.0.0.1:8792/
 ```
 
-If you run `serve.py` without a data file, it collects first automatically. If the UI opens with no data at all, it falls back to built-in **demo data** so you can preview the interface.
+The dashboard opens at [http://127.0.0.1:8791/](http://127.0.0.1:8791/). To use port 8901, run `python serve.py --port 8901 --open`. Install `zstandard` first if you use compressed DSH logs.
 
 ### Commands
 
@@ -88,7 +82,7 @@ If you run `serve.py` without a data file, it collects first automatically. If t
 python collect.py            # scan all sources and write data/token-data.json
 python collect.py -q         # quiet mode
 python make_demo.py          # write synthetic demo data (for previewing)
-python serve.py              # http://127.0.0.1:8792
+python serve.py              # http://127.0.0.1:8791
 python serve.py --port 9000  # custom port
 python serve.py --open       # open the browser automatically
 ```
@@ -127,13 +121,17 @@ Every row is keyed by `(source, date, tool, workspace, model, provider)`.
 The importer keeps the **maximum** value of each numeric field per key:
 
 - Importing the same file twice does **not** double-count.
-- A newer export with larger cumulative numbers simply updates the old row.
-- An incremental export (only newer days) adds the new days without touching
-  the ones already present.
+- **On master**, a new file replaces the stored file for the same source and format. Give each device a distinct, stable source name and export its full history. Uploading only today's rows can remove earlier days from the dashboard.
 - Local scans are stored as source `local`; imported files live in
   `data/imports/<source>.csv` (or `.json`) and are re-merged on every rebuild.
 
 The dashboard shows a **Source** column and source filter chips when imports exist.
+
+### Local 1.1.0 build and master
+
+The local 1.1.0 ZIP adds incremental merging, import validation, scan warnings and automatic backups. These changes have not been merged into `master`. Check `python collect.py --help` for the `--restore` option to identify a build with recovery support.
+
+That build keeps five versions per source in `data/backups/imports/` and five dashboard snapshots in `data/backups/dashboard/`. Stop the server and run `python collect.py --restore "path-to-backup"`. Restoring an import rebuilds the ledger. Restoring a snapshot changes the dashboard until the next scan. Keep these private usage files out of public uploads.
 
 ---
 

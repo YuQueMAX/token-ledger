@@ -68,19 +68,13 @@ pip install zstandard
 
 ## 快速开始
 
+只需安装 Python 3.9 或更高版本。在项目目录中运行以下命令即可打开看板。首次启动时，如果没有账本，服务会自动扫描本机日志。
+
 ```bash
-# 1.（可选）安装唯一依赖
-pip install zstandard
-
-# 2. 扫描本地日志并生成 data/token-data.json
-python collect.py
-
-# 3. 启动本地看板
 python serve.py --open
-#    -> http://127.0.0.1:8792/
 ```
 
-如果直接运行 `serve.py` 且尚无数据文件，程序会自动先执行一次采集；若仍无数据，则会回退到内置 **演示数据** 供预览界面。
+默认地址为 [http://127.0.0.1:8791/](http://127.0.0.1:8791/)。如需使用 8901 端口，运行 `python serve.py --port 8901 --open`。读取 DSH 压缩日志前请先安装 `zstandard`。
 
 ### 常用命令
 
@@ -88,7 +82,7 @@ python serve.py --open
 python collect.py            # 扫描所有数据源并写入 data/token-data.json
 python collect.py -q         # 静默模式
 python make_demo.py          # 生成模拟演示数据
-python serve.py              # 启动 http://127.0.0.1:8792
+python serve.py              # 启动 http://127.0.0.1:8791
 python serve.py --port 9000  # 指定端口
 python serve.py --open       # 启动后自动打开浏览器
 ```
@@ -126,11 +120,16 @@ CSV 列格式为：
 每行以 `(source, date, tool, workspace, model, provider)` 为唯一键，导入时对每个数值字段保留**最大值**：
 
 - 重复导入同一文件不会翻倍计数。
-- 更新的累计导出文件会直接覆盖旧数值。
-- 增量导出（仅含新日期）只追加新日期，不影响已有记录。
+- **当前 master 分支**会覆盖同一来源、同一格式的旧文件。请为每台设备使用固定且不同的来源名，并导入完整历史。只导入今天的数据会使旧文件中的其他日期从看板消失。
 - 本机扫描来源固定为 `local`；导入文件保存在 `data/imports/<source>.csv`（或 `.json`），每次重建都会重新合并。
 
 存在导入来源时，界面会自动显示 **来源** 列及筛选标签。
+
+### 1.1.0 本地构建与 master 的区别
+
+本地 1.1.0 压缩包支持增量合并、导入校验、扫描异常提示和自动备份。这些功能尚未合入本仓库的 `master` 分支。运行 `python collect.py --help`，查看是否提供 `--restore`。
+
+使用该构建时，`data/backups/imports/` 按来源保留最近 5 个版本，`data/backups/dashboard/` 保存最近 5 份看板快照。停止服务后运行 `python collect.py --restore "备份文件路径"`。恢复来源会重新汇总账本，恢复快照仅保留到下次扫描。备份含私人用量数据，请勿公开上传。
 
 ---
 
