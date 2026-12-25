@@ -10,7 +10,14 @@
 
 > 灵感来自 [ccusage](https://github.com/ccusage/ccusage) 和 [Claude Code Usage Monitor](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor)，在此基础上提供了浏览器看板 UI 与多工具聚合支持。
 
-![Token Ledger 看板截图](docs/screenshot-dark.png)
+**本地 1.1.0 看板预览（演示数据）**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-1.1.0-dark.png">
+  <img alt="本地 1.1.0 看板预览（演示数据）" src="docs/dashboard-1.1.0-light.png" width="1280">
+</picture>
+
+[浅色](docs/dashboard-1.1.0-light.png) · [深色](docs/dashboard-1.1.0-dark.png) · [当前 master 分支截图](docs/screenshot-dark.png)
 
 ---
 

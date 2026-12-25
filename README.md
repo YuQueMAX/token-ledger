@@ -10,7 +10,14 @@ It reads local logs (no network, no telemetry, nothing uploaded), deduplicates r
 
 > Inspired by [ccusage](https://github.com/ccusage/ccusage) and [Claude Code Usage Monitor](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor), but with a browser UI and multi-tool support.
 
-![Token Ledger dashboard](docs/screenshot-dark.png)
+**Local 1.1.0 dashboard preview (demo data)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-1.1.0-dark.png">
+  <img alt="Local 1.1.0 dashboard preview (demo data)" src="docs/dashboard-1.1.0-light.png" width="1280">
+</picture>
+
+[Light](docs/dashboard-1.1.0-light.png) · [Dark](docs/dashboard-1.1.0-dark.png) · [Current master screenshot](docs/screenshot-dark.png)
 
 ---
 
